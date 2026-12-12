@@ -5,8 +5,8 @@
 <title>Stellora – Vêtements et accessoires</title>
 <meta name="claude:search" content="Page de boutique en ligne pour Stellora, vendant des vêtements et des accessoires. On filtre les articles par catégorie et on commande en un clic par WhatsApp. Style noir chic et jeune, avec des touches dorées. Proche d’une vitrine de boutique TikTok Instagram.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="preconnect" href="https:/index.html/fonts.googleapis.com">
-<link href="https:/index.html/fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#000;--ink:#F5F1EA;--mute:#9A958C;--card:#0E0E0E;--line:#262626;--gold:#D8B56A;--rose:#D8B56A;--hero:#000;--hero-ink:#F5F1EA;color-scheme:dark;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -56,6 +56,19 @@ footer a{color:var(--ink)}
 .in input{flex:1;min-width:0;padding:10px 12px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:16px}
 .in button{border:0;border-radius:999px;background:var(--ink);color:var(--bg);padding:0 16px;font:inherit;font-weight:600;cursor:pointer}
 .chat-fab:focus-visible,.chat button:focus-visible,.in input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.manage-fab{position:fixed;left:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:20;background:var(--card);color:var(--gold);border:1px solid var(--gold);border-radius:999px;padding:11px 16px;font:inherit;font-weight:600;cursor:pointer}
+.admin{position:fixed;inset:0;z-index:30;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.78)}
+.admin.open{display:flex}
+.admin-box{width:min(520px,100%);max-height:90vh;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.admin-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.admin-head button{border:0;background:none;color:var(--ink);font-size:1.5rem;cursor:pointer}
+.admin-form{display:grid;gap:10px}
+.admin-form input,.admin-form select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit}
+.admin-form button{border:0;border-radius:10px;padding:12px;background:var(--gold);color:#000;font:inherit;font-weight:700;cursor:pointer}
+.admin-list{display:grid;gap:8px;margin-top:14px}
+.admin-row{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:10px}
+.admin-row button{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:8px;padding:7px 9px;cursor:pointer}
+.pic img{width:100%;height:100%;object-fit:cover}
 @media (prefers-reduced-motion:no-preference){.hero h1{animation:rise .9s ease both}@keyframes rise{from{opacity:0;transform:translateY(14px)}}}
 </style>
 </head>
@@ -73,6 +86,21 @@ footer a{color:var(--ink)}
 <p class="note">Paiement à la livraison. Cliquez sur « Commander » : un message WhatsApp prêt à envoyer s’ouvre avec l’article choisi.</p>
 </main>
 <footer>© Stellora. Suivez-nous sur <a href="https://www.tiktok.com/@brahimabdellaoui00" target="_blank" rel="noopener">TikTok</a>.</footer>
+<button class="manage-fab" id="manage" type="button">Gérer les produits</button>
+<div class="admin" id="admin" role="dialog" aria-modal="true" aria-label="Gérer les produits">
+<div class="admin-box">
+<div class="admin-head"><h2 id="admin-title">Ajouter un produit</h2><button id="admin-close" type="button" aria-label="Fermer">×</button></div>
+<form class="admin-form" id="product-form">
+<input id="product-name" required placeholder="Nom du produit">
+<select id="product-category" required><option value="Vêtements">Vêtements</option><option value="Accessoires">Accessoires</option></select>
+<input id="product-price" required type="number" min="1" step="1" placeholder="Prix en DA">
+<input id="product-description" required placeholder="Description">
+<input id="product-image" type="file" accept="image/*">
+<button type="submit">Ajouter le produit</button>
+</form>
+<div class="admin-list" id="admin-list"></div>
+</div>
+</div>
 <button class="chat-fab" id="fab" aria-expanded="false" aria-controls="chat">Une question ?</button>
 <div class="chat" id="chat" role="dialog" aria-label="Aide Stellora">
 <div class="chat-h"><span>Stellora</span><button id="x" aria-label="Fermer">×</button></div>
@@ -82,13 +110,15 @@ footer a{color:var(--ink)}
 </div>
 <script>
 var WA="213699098536";
-var items=[
+var defaultItems=[
 {n:"Robe Nova",c:"Vêtements",p:4500,t:"Longue, tissu fluide",a:"#5B3FA8"},
 {n:"Ensemble Lune",c:"Vêtements",p:5200,t:"Haut et pantalon assortis",a:"#2F4A8A"},
 {n:"Veste Comète",c:"Vêtements",p:6800,t:"Coupe courte, doublée",a:"#8A3F6E"},
 {n:"Collier Étoile",c:"Accessoires",p:1500,t:"Plaqué or, 45 cm",a:"#B8892B"},
 {n:"Boucles Orion",c:"Accessoires",p:1200,t:"Légères, dorées",a:"#C0566F"},
 {n:"Sac Galaxie",c:"Accessoires",p:3800,t:"Bandoulière réglable",a:"#3B3070"}];
+var savedItems=localStorage.getItem("stellora-products");
+var items=savedItems!==null?JSON.parse(savedItems):defaultItems;
 var cats=["Tout","Vêtements","Accessoires"],cur="Tout";
 var tabs=document.getElementById("tabs"),grid=document.getElementById("grid");
 function fmt(n){return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g," ")+" DA"}
@@ -99,7 +129,8 @@ grid.innerHTML="";
 items.filter(function(i){return cur==="Tout"||i.c===cur}).forEach(function(i){
 var msg=encodeURIComponent("Bonjour Stellora, je veux commander : "+i.n+" ("+fmt(i.p)+")");
 var d=document.createElement("article");d.className="card";
-d.innerHTML='<div class="pic" style="background:linear-gradient(160deg,#1e1e1e,#080808)">✦</div><div class="info"><h3>'+i.n+'</h3><small>'+i.t+'</small><span class="price">'+fmt(i.p)+'</span><a class="order" target="_blank" rel="noopener" href="https://wa.me/'+WA+'?text='+msg+'">Commander</a>'+(i.l&&i.l.indexOf('https://')===0?'<a class="order pay" target="_blank" rel="noopener" href="'+i.l+'">Payer par carte</a>':'')+'</div>';
+var image=i.image?' <img src="'+i.image+'" alt="'+i.n+'">':'✦';
+d.innerHTML='<div class="pic" style="'+(i.image?'':'background:linear-gradient(160deg,#1e1e1e,#080808)')+'">'+image+'</div><div class="info"><h3>'+i.n+'</h3><small>'+i.t+'</small><span class="price">'+fmt(i.p)+'</span><a class="order" target="_blank" rel="noopener" href="https://wa.me/'+WA+'?text='+msg+'">Commander</a>'+(i.l&&i.l.indexOf('https://')===0?'<a class="order pay" target="_blank" rel="noopener" href="'+i.l+'">Payer par carte</a>':'')+'</div>';
 grid.appendChild(d)})}
 var msgs=document.getElementById('msgs'),box=document.getElementById('chat'),fab=document.getElementById('fab'),inp=document.getElementById('q');
 var QA=[{k:['prix','ثمن','سعر','bch7al','bchhal','combien'],a:'Le prix de chaque article est affiché sous sa photo, en DA.'},{k:['livraison','توصيل','wilaya','delai','livrer'],a:'La livraison dépend de votre wilaya : le prix et le délai vous sont confirmés sur WhatsApp.'},{k:['paiement','payement','دفع','cash','payer'],a:'Le paiement se fait à la livraison.'},{k:['taille','مقاس','size','pointure'],a:'Dites-nous la taille que vous cherchez sur WhatsApp, on vous confirme ce qui est disponible.'},{k:['commander','commande','طلب','acheter','nechri'],a:'Cliquez sur « Commander » sous l’article : un message WhatsApp prêt à envoyer s’ouvre.'},{k:['echange','retour','rembours','إرجاع'],a:'Pour un échange ou un retour, écrivez-nous sur WhatsApp avec le nom de l’article.'}];
@@ -111,6 +142,32 @@ fab.onclick=function(){box.classList.toggle('open');var o=box.classList.contains
 document.getElementById('x').onclick=function(){box.classList.remove('open');fab.setAttribute('aria-expanded','false');fab.focus()};
 document.getElementById('go').onclick=function(){ask(inp.value);inp.value=''};
 inp.addEventListener('keydown',function(e){if(e.key==='Enter'){ask(inp.value);inp.value=''}});
+var manage=document.getElementById('manage'),admin=document.getElementById('admin'),adminClose=document.getElementById('admin-close'),productForm=document.getElementById('product-form'),adminList=document.getElementById('admin-list');
+function saveItems(){localStorage.setItem("stellora-products",JSON.stringify(items));draw();renderAdmin()}
+function renderAdmin(){
+adminList.innerHTML="";
+items.forEach(function(i,index){
+var row=document.createElement('div');row.className='admin-row';
+var label=document.createElement('span');label.textContent=i.n+' — '+fmt(i.p);
+var remove=document.createElement('button');remove.type='button';remove.textContent='Supprimer';remove.onclick=function(){items.splice(index,1);saveItems()};
+row.appendChild(label);row.appendChild(remove);adminList.appendChild(row);
+});
+if(!items.length){var empty=document.createElement('p');empty.textContent='Aucun produit.';adminList.appendChild(empty)}
+}
+manage.onclick=function(){admin.classList.add('open');renderAdmin()};
+adminClose.onclick=function(){admin.classList.remove('open')};
+admin.onclick=function(e){if(e.target===admin)admin.classList.remove('open')};
+productForm.onsubmit=function(e){
+e.preventDefault();
+var file=document.getElementById('product-image').files[0];
+function add(image){
+items.push({n:document.getElementById('product-name').value.trim(),c:document.getElementById('product-category').value,p:Number(document.getElementById('product-price').value),t:document.getElementById('product-description').value.trim(),image:image||""});
+saveItems();productForm.reset();
+}
+if(file){
+var reader=new FileReader();reader.onload=function(){add(reader.result)};reader.readAsDataURL(file);
+}else{add("")}
+};
 say('Salam ! Posez votre question ou choisissez un sujet ci-dessous.');
 draw();
 </script>
