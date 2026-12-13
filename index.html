@@ -46,6 +46,16 @@ main h2{font-size:clamp(1.8rem,5vw,2.5rem)}
 .order{margin-top:8px;text-align:center;background:var(--gold);color:#080b17;border:0;border-radius:12px;padding:11px;text-decoration:none;font-weight:700;transition:filter .2s ease,transform .2s ease}
 .order:hover{filter:brightness(1.08);transform:translateY(-1px)}
 .note{margin-top:32px;padding:18px;border-radius:16px;background:var(--card);border:1px solid var(--line);color:var(--mute)}
+.request{margin-top:32px;padding:22px;border-radius:16px;background:var(--card);border:1px solid var(--line)}
+.request form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.request label{display:grid;gap:6px;color:var(--mute);font-size:.92rem}
+.request input,.request select,.request textarea{width:100%;border:1px solid var(--line);border-radius:10px;background:#080c1d;color:var(--ink);padding:11px 12px;font:inherit}
+.request textarea{min-height:82px;resize:vertical}
+.request .wide{grid-column:1/-1}
+.request button{border:0;border-radius:10px;background:var(--gold);color:#080b17;padding:12px;font:inherit;font-weight:700;cursor:pointer}
+.request-status{min-height:24px;color:var(--mute);margin:8px 0 0}
+.request :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media(max-width:560px){.request form{grid-template-columns:1fr}.request .wide{grid-column:auto}}
 footer{padding:28px 18px;text-align:center;color:var(--mute);border-top:1px solid var(--line);background:rgba(5,8,23,.55)}
 footer a{color:var(--ink)}
 .order.pay{background:transparent;color:var(--ink);border:1px solid var(--gold)}
@@ -84,6 +94,21 @@ footer a{color:var(--ink)}
 <div class="tabs" id="tabs"></div>
 <div class="grid" id="grid"></div>
 <p class="note">Paiement à la livraison. Cliquez sur « Commander » : un message WhatsApp prêt à envoyer s’ouvre avec l’article choisi.</p>
+<section class="request" id="request">
+<span class="section-kicker">Sans WhatsApp</span>
+<h2>Demander un produit</h2>
+<p class="note">Remplissez le formulaire et votre demande sera envoyée à notre équipe.</p>
+<form id="requestForm">
+<label>Nom complet<input name="name" required maxlength="100" autocomplete="name"></label>
+<label>Téléphone<input name="phone" required maxlength="30" type="tel" autocomplete="tel"></label>
+<label>Wilaya / commune<input name="location" required maxlength="120" autocomplete="address-level1"></label>
+<label>Produit souhaité<select name="product" id="requestProduct" required><option value="">Choisir un produit</option></select></label>
+<label>Quantité<input name="quantity" type="number" min="1" max="20" value="1" required></label>
+<label class="wide">Détails (taille, couleur, adresse…)<textarea name="details" maxlength="500"></textarea></label>
+<button class="wide" type="submit">Envoyer la demande</button>
+</form>
+<p class="request-status" id="requestStatus" aria-live="polite"></p>
+</section>
 </main>
 <footer>© Stellora. Commandez directement sur <a href="https://wa.me/213699098536" target="_blank" rel="noopener">WhatsApp</a>.</footer>
 <a class="wa-fab" href="https://wa.me/213699098536" target="_blank" rel="noopener">WhatsApp</a>
@@ -94,13 +119,20 @@ footer a{color:var(--ink)}
 <div class="chips" id="chips"></div>
 <div class="in"><input id="q" type="text" placeholder="Votre question…" aria-label="Votre question"><button id="go">Envoyer</button></div>
 </div>
+<script src="./orders-config.js"></script>
 <script>
+var ORDER_API_URL=window.STELLORA_ORDER_API_URL||"";
 var WA="213699098536";
 var items=[];
 var cats=["Tout","Vêtements","Accessoires"],cur="Tout";
 var tabs=document.getElementById("tabs"),grid=document.getElementById("grid");
 function fmt(n){return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g," ")+" DA"}
 function draw(){
+var productSelect=document.getElementById("requestProduct");
+var selectedProduct=productSelect.value;
+productSelect.innerHTML='<option value="">Choisir un produit</option>';
+items.forEach(function(i){var option=document.createElement("option");option.value=i.n+" ("+fmt(i.p)+")";option.textContent=i.n+" ("+fmt(i.p)+")";productSelect.appendChild(option)});
+productSelect.value=selectedProduct;
 tabs.innerHTML="";
 cats.forEach(function(c){var b=document.createElement("button");b.className="tab";b.textContent=c;b.setAttribute("aria-pressed",c===cur);b.onclick=function(){cur=c;draw()};tabs.appendChild(b)});
 grid.innerHTML="";
@@ -155,6 +187,18 @@ document.getElementById('x').onclick=function(){box.classList.remove('open');fab
 document.getElementById('go').onclick=function(){ask(inp.value);inp.value=''};
 inp.addEventListener('keydown',function(e){if(e.key==='Enter'){ask(inp.value);inp.value=''}});
 say('Salam ! Posez votre question ou choisissez un sujet ci-dessous.');
+document.getElementById("requestForm").addEventListener("submit",function(event){
+event.preventDefault();
+var status=document.getElementById("requestStatus");
+if(!ORDER_API_URL){status.textContent="Le formulaire sera disponible dès que l’administration aura terminé sa configuration.";return}
+var form=event.currentTarget,button=form.querySelector('button[type="submit"]');
+var payload={name:form.elements.name.value.trim(),phone:form.elements.phone.value.trim(),location:form.elements.location.value.trim(),product:form.elements.product.value,quantity:form.elements.quantity.value,details:form.elements.details.value.trim()};
+button.disabled=true;status.textContent="Envoi en cours…";
+fetch(ORDER_API_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"application/x-www-form-urlencoded;charset=UTF-8"},body:new URLSearchParams({action:"order",order:JSON.stringify(payload)})})
+.then(function(){form.reset();status.textContent="Votre demande a été envoyée. Merci !"})
+.catch(function(error){console.error("Impossible d’envoyer la demande.",error);status.textContent="Échec de l’envoi. Vérifiez votre connexion et réessayez."})
+.finally(function(){button.disabled=false})
+});
 draw();
 </script>
 </body>

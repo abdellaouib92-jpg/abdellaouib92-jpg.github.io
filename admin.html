@@ -36,6 +36,13 @@
     .row{display:grid;grid-template-columns:64px 1fr auto;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:8px}
     .thumb{width:64px;height:64px;object-fit:cover;border-radius:8px;background:#080c1d}
     .row strong,.row small{display:block}
+    .orders{margin-top:16px}
+    .order-list{display:grid;gap:10px}
+    .order-card{border:1px solid var(--line);border-radius:12px;padding:12px}
+    .order-card h3{margin:0 0 6px;font-size:1rem}
+    .order-card p{margin:4px 0;overflow-wrap:anywhere}
+    .order-controls{display:grid;grid-template-columns:1fr auto;gap:8px;margin:12px 0}
+    .order-controls input{min-width:0}
     @media(max-width:720px){.grid{grid-template-columns:1fr}.top{align-items:flex-start}.row{grid-template-columns:58px 1fr auto}}
   </style>
 </head>
@@ -100,12 +107,24 @@
         <p class="status" id="publishStatus" aria-live="polite"></p>
       </aside>
     </div>
+    <section class="panel orders">
+      <h2>Demandes des clients</h2>
+      <p class="muted">Les demandes envoyées depuis le site apparaissent ici. Entrez le code administrateur configuré dans Google Apps Script.</p>
+      <div class="order-controls">
+        <input id="ordersKey" type="password" placeholder="Code administrateur" autocomplete="off" aria-label="Code administrateur des commandes">
+        <button type="button" id="refreshOrders">Actualiser</button>
+      </div>
+      <p class="status" id="ordersStatus" aria-live="polite"></p>
+      <div class="order-list" id="orderList"></div>
+    </section>
   </main>
 
+  <script src="./orders-config.js"></script>
   <script>
     const STORAGE_KEY="stellora-admin-products";
     const AUTH_KEY="stellora-admin-auth";
     const TOKEN_KEY="stellora-admin-token";
+    const ORDERS_KEY="stellora-orders-admin-key";
     const OWNER="abdellaouib92-jpg";
     const REPO="abdellaouib92-jpg.github.io";
     const BRANCH="main";
@@ -161,7 +180,7 @@
       login.classList.add("open");app.classList.add("open");render()
     }
     function closeApp(){
-      sessionStorage.removeItem(AUTH_KEY);sessionStorage.removeItem(TOKEN_KEY);login.classList.remove("open");app.classList.remove("open")
+      sessionStorage.removeItem(AUTH_KEY);sessionStorage.removeItem(TOKEN_KEY);sessionStorage.removeItem(ORDERS_KEY);login.classList.remove("open");app.classList.remove("open")
       document.getElementById("password").value="";
     }
     if(sessionStorage.getItem(AUTH_KEY)==="true"&&sessionStorage.getItem(TOKEN_KEY))openApp();
@@ -180,6 +199,60 @@
       openApp()
     });
     document.getElementById("logout").addEventListener("click",closeApp);
+    const ordersInput=document.getElementById("ordersKey");
+    const ordersStatus=document.getElementById("ordersStatus");
+    const orderList=document.getElementById("orderList");
+    ordersInput.value=sessionStorage.getItem(ORDERS_KEY)||"";
+
+    function loadOrders(){
+      const endpoint=window.STELLORA_ORDER_API_URL||"";
+      const key=ordersInput.value.trim();
+      orderList.innerHTML="";
+      if(!endpoint){
+        ordersStatus.textContent="Le service Google Sheets n’est pas encore configuré.";
+        return
+      }
+      if(!key){
+        ordersStatus.textContent="Entrez le code administrateur pour consulter les demandes.";
+        return
+      }
+      sessionStorage.setItem(ORDERS_KEY,key);
+      ordersStatus.textContent="Chargement des demandes…";
+      const callbackName="stelloraOrdersCallback";
+      const url=new URL(endpoint);
+      url.searchParams.set("action","list");
+      url.searchParams.set("key",key);
+      url.searchParams.set("callback",callbackName);
+      let timeout;
+      const script=document.createElement("script");
+      function finish(){clearTimeout(timeout);script.remove();delete window[callbackName]}
+      window[callbackName]=function(result){
+        finish();
+        if(!result||!result.success){
+          ordersStatus.textContent="Consultation impossible. Vérifiez le code administrateur.";
+          return
+        }
+        ordersStatus.textContent=result.orders.length?result.orders.length+" demande(s)":"Aucune demande pour le moment.";
+        result.orders.slice().reverse().forEach(function(order){
+          const card=document.createElement("article");
+          card.className="order-card";
+          const title=document.createElement("h3");title.textContent=order.product+" × "+order.quantity;
+          const date=document.createElement("small");date.className="muted";date.textContent=new Date(order.createdAt).toLocaleString("fr-FR");
+          card.appendChild(title);card.appendChild(date);
+          [["Client",order.name],["Téléphone",order.phone],["Wilaya / commune",order.location],["Détails",order.details||"—"]].forEach(function(pair){
+            const line=document.createElement("p");line.textContent=pair[0]+": "+pair[1];card.appendChild(line)
+          });
+          orderList.appendChild(card)
+        })
+      };
+      script.onerror=function(){finish();ordersStatus.textContent="Impossible de joindre Google Sheets. Réessayez."};
+      timeout=setTimeout(function(){finish();ordersStatus.textContent="Délai dépassé. Vérifiez le lien Apps Script."},15000);
+      script.src=url.toString();
+      document.head.appendChild(script)
+    }
+    document.getElementById("refreshOrders").addEventListener("click",loadOrders);
+    ordersInput.addEventListener("keydown",function(event){if(event.key==="Enter")loadOrders()});
+    if(ordersInput.value)loadOrders();
 
     function resetForm(){
       editingId="";

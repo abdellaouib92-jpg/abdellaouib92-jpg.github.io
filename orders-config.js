@@ -1,0 +1,1 @@
+window.STELLORA_ORDER_API_URL="";
