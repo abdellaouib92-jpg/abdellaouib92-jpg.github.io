@@ -22,7 +22,8 @@
     .login.open{display:none}
     .top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}
     .top h1{margin:0}
-    .top-actions{display:flex;gap:8px;flex-wrap:wrap}
+    .top-actions{display:flex;gap:6px}
+    .top-actions button{padding:9px 11px}
     .status{min-height:22px;margin:10px 0 0;color:var(--mute)}
     .publish{width:100%;margin-top:8px}
     .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,.7fr);gap:16px}
@@ -70,7 +71,7 @@
     <div class="top">
       <div>
         <h1>Produits Stellora</h1>
-        <p class="muted">Ajoutez, modifiez ou supprimez les produits, puis publiez-les sur GitHub.</p>
+        <p class="muted">Gérez les produits.</p>
       </div>
       <div class="top-actions">
         <button class="secondary" id="openOrders" type="button">Demandes des clients</button>
@@ -117,7 +118,6 @@
     </div>
     <section class="panel orders">
       <h2>Demandes des clients</h2>
-      <p class="muted">Les demandes envoyées depuis le site apparaissent ici. Entrez le code administrateur configuré dans Google Apps Script.</p>
       <div class="order-controls">
         <input id="ordersKey" type="password" placeholder="Code administrateur" autocomplete="off" aria-label="Code administrateur des commandes">
         <button type="button" id="refreshOrders">Actualiser</button>
