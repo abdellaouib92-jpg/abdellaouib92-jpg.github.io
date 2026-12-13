@@ -120,7 +120,38 @@
     function loadProducts(){
       try{return JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]")}catch(e){return []}
     }
-    function saveProducts(){localStorage.setItem(STORAGE_KEY,JSON.stringify(products))}
+    function saveProducts(nextProducts){
+      try{
+        localStorage.setItem(STORAGE_KEY,JSON.stringify(nextProducts));
+        products=nextProducts;
+        return true
+      }catch(error){
+        document.getElementById("publishStatus").textContent="Espace de stockage insuffisant. Supprimez quelques produits ou choisissez une image plus légère.";
+        console.error("Impossible d'enregistrer le catalogue dans ce navigateur.",error);
+        return false
+      }
+    }
+    function readImage(file){
+      return new Promise(function(resolve,reject){
+        const source=URL.createObjectURL(file);
+        const image=new Image();
+        image.onload=function(){
+          const scale=Math.min(1,1000/Math.max(image.naturalWidth,image.naturalHeight));
+          const canvas=document.createElement("canvas");
+          canvas.width=Math.max(1,Math.round(image.naturalWidth*scale));
+          canvas.height=Math.max(1,Math.round(image.naturalHeight*scale));
+          const context=canvas.getContext("2d");
+          if(!context){URL.revokeObjectURL(source);reject(new Error("Traitement d’image indisponible."));return}
+          context.fillStyle="#fff";
+          context.fillRect(0,0,canvas.width,canvas.height);
+          context.drawImage(image,0,0,canvas.width,canvas.height);
+          URL.revokeObjectURL(source);
+          resolve(canvas.toDataURL("image/jpeg",0.76))
+        };
+        image.onerror=function(){URL.revokeObjectURL(source);reject(new Error("Image illisible. Choisissez une autre photo."))};
+        image.src=source
+      })
+    }
     function escapeHtml(value){
       return String(value).replace(/[&<>"']/g,function(char){
         return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]
@@ -162,6 +193,8 @@
 
     form.addEventListener("submit",async function(event){
       event.preventDefault();
+      const status=document.getElementById("publishStatus");
+      status.textContent="";
       const file=document.getElementById("image").files[0];
       let image="";
       if(editingId){
@@ -169,12 +202,11 @@
         image=existing?existing.image||"": ""
       }
       if(file){
-        image=await new Promise(function(resolve,reject){
-          const reader=new FileReader();
-          reader.onload=function(){resolve(reader.result)};
-          reader.onerror=function(){reject(new Error("Impossible de lire l'image"))};
-          reader.readAsDataURL(file)
-        })
+        if(!file.type.startsWith("image/")){
+          status.textContent="Choisissez un fichier image valide.";
+          return
+        }
+        try{image=await readImage(file)}catch(error){status.textContent=error.message;return}
       }
       const payLink=document.getElementById("payLink").value.trim();
       if(payLink){
@@ -194,13 +226,14 @@
         image:image
       };
       if(payLink)product.l=payLink;
+      const nextProducts=products.slice();
       if(editingId){
-        const index=products.findIndex(function(item){return item.id===editingId});
-        if(index>-1)products[index]=product
+        const index=nextProducts.findIndex(function(item){return item.id===editingId});
+        if(index>-1)nextProducts[index]=product
       }else{
-        products.push(product)
+        nextProducts.push(product)
       }
-      saveProducts();render();resetForm()
+      if(saveProducts(nextProducts)){render();resetForm()}
     });
 
     function render(){
@@ -225,8 +258,8 @@
         const remove=document.createElement("button");remove.type="button";remove.className="danger";remove.textContent="Supprimer";
         remove.addEventListener("click",function(){
           if(!confirm("Supprimer "+product.n+" ?"))return;
-          products=products.filter(function(item){return item.id!==product.id});
-          saveProducts();render();resetForm()
+          const nextProducts=products.filter(function(item){return item.id!==product.id});
+          if(saveProducts(nextProducts)){render();resetForm()}
         });
         actions.appendChild(edit);actions.appendChild(remove);
         row.appendChild(thumb);row.appendChild(label);row.appendChild(actions);list.appendChild(row)
@@ -270,7 +303,7 @@
         products=remoteProducts.map(function(product,index){
           return Object.assign({id:"remote-"+index},product)
         });
-        saveProducts()
+        saveProducts(products)
       }
       render()
     }).catch(function(){render()});
@@ -351,7 +384,7 @@
             if(localProduct)localProduct.image=path
           }
         }
-        saveProducts();
+        saveProducts(products);
 
         const publicProducts=published.map(function(product){
           const item={n:product.n,c:product.c,p:product.p,t:product.t,image:product.image||""};
