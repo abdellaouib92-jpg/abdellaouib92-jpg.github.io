@@ -1,10 +1,22 @@
-# Connect order requests to Google Sheets
+# Connecter les commandes à Google Sheets
 
-1. Create a Google Sheet, then open **Extensions → Apps Script**.
-2. Replace the editor contents with [`google-apps-script/Code.gs`](google-apps-script/Code.gs) and save.
-3. In Apps Script, open **Project Settings → Script Properties** and add `ADMIN_KEY` with a long, private password. Do not share or publish this password.
-4. Choose **Deploy → New deployment → Web app**. Set **Execute as** to your account and **Who has access** to **Anyone**, then deploy and authorize it. The web app URL is needed so customers can submit orders; the admin code protects the order list.
-5. Send the deployed URL to the site administrator so it can be entered in `orders-config.js` and published.
-6. Open the site's `/admin.html`, sign in, enter the `ADMIN_KEY` you chose, and press **Actualiser** to view requests.
+Le script est dans [`google-apps-script/Code.gs`](google-apps-script/Code.gs).
+Il doit être créé depuis le tableau Google Sheets qui recevra les commandes.
 
-The first request creates a `Demandes` tab in the spreadsheet. Keep the spreadsheet private. Anyone with the deployed web-app URL can submit a request, but only someone with the admin code can list saved requests.
+1. Ouvrir le tableau dans Chrome. Sur téléphone, ouvrir le menu ⋮ de Chrome et
+   activer **Version pour ordinateur** si le menu Extensions n’apparaît pas.
+2. Dans le tableau, ouvrir **Extensions → Apps Script**.
+3. Remplacer le contenu de `Code.gs` par le script du dépôt, puis enregistrer.
+4. Dans Apps Script, ouvrir **Paramètres du projet → Propriétés du script** et
+   ajouter `ADMIN_KEY` avec un mot de passe privé et difficile à deviner.
+5. Choisir **Déployer → Nouveau déploiement → Application web**. Exécuter en
+   tant que ton compte Google et autoriser l’accès à **Tout le monde**, puis
+   déployer et autoriser le script.
+6. Copier l’URL de l’application web, qui se termine par `/exec`, et la placer
+   dans `orders-config.js` à la place de la valeur vide.
+7. Publier `orders-config.js` sur GitHub Pages. Dans `/admin.html`, entrer le
+   même `ADMIN_KEY`, puis actualiser les demandes.
+
+Le script crée automatiquement l’onglet `Demandes`. Garde le tableau privé.
+Toute personne ayant l’URL de l’application web peut envoyer une commande;
+seul le code `ADMIN_KEY` permet de consulter ou modifier les commandes.

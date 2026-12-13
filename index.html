@@ -88,6 +88,16 @@ footer a{color:var(--ink)}
 .order-modal .full{grid-column:1/-1}
 .order-modal-submit{border:0;border-radius:9px;background:var(--gold);color:#080b17;padding:10px;font:inherit;font-weight:700;cursor:pointer}
 .order-modal-status{min-height:20px;margin:8px 0 0;color:var(--mute);font-size:.88rem}
+.order-success{position:relative;overflow:hidden;padding:22px 10px 16px;text-align:center;border:1px solid rgba(232,199,122,.35);border-radius:12px;background:rgba(232,199,122,.08)}
+.order-success[hidden]{display:none}
+.order-success h3{margin:0 0 8px;color:var(--gold);font-size:1.35rem}
+.order-success p{margin:0;color:var(--ink)}
+.success-fireworks{display:flex;justify-content:center;gap:14px;margin-bottom:12px;font-size:1.8rem}
+.success-fireworks span{display:inline-block;animation:firework-pop 1s ease-in-out infinite alternate}
+.success-fireworks span:nth-child(2){animation-delay:.25s}
+.success-fireworks span:nth-child(3){animation-delay:.5s}
+@keyframes firework-pop{from{transform:translateY(5px) scale(.7);opacity:.55}to{transform:translateY(-5px) scale(1.2);opacity:1}}
+@media(prefers-reduced-motion:reduce){.success-fireworks span{animation:none}}
 @media(max-width:560px){.order-modal form{grid-template-columns:1fr}.order-modal .full{grid-column:auto}}
 @media (prefers-reduced-motion:no-preference){.hero h1{animation:rise .9s ease both}.starfield{animation:twinkle 7s ease-in-out infinite alternate}@keyframes rise{from{opacity:0;transform:translateY(14px)}}@keyframes twinkle{from{opacity:.38}to{opacity:.72}}}
 </style>
@@ -142,6 +152,11 @@ footer a{color:var(--ink)}
       <button class="order-modal-submit full" type="submit">Envoyer la demande</button>
     </form>
     <p class="order-modal-status" id="orderModalStatus" aria-live="polite"></p>
+    <div class="order-success" id="orderSuccess" role="status" aria-live="polite" hidden>
+      <div class="success-fireworks" aria-hidden="true"><span>🎆</span><span>✨</span><span>⭐</span></div>
+      <h3>Commande envoyée !</h3>
+      <p>Merci pour votre confiance.</p>
+    </div>
   </div>
 </div>
 <div class="chat" id="chat" role="dialog" aria-label="Aide Stellora">
@@ -160,8 +175,11 @@ var tabs=document.getElementById("tabs"),grid=document.getElementById("grid");
 var orderModal=document.getElementById("orderModal");
 var orderModalForm=document.getElementById("orderModalForm");
 var orderModalStatus=document.getElementById("orderModalStatus");
+var orderSuccess=document.getElementById("orderSuccess");
 function openOrderModal(productName){
 orderModalForm.elements.product.value=productName;
+orderModalForm.hidden=false;
+orderSuccess.hidden=true;
 orderModalStatus.textContent="";
 orderModal.classList.add("open");
 orderModalForm.elements.lastName.focus()
@@ -243,7 +261,7 @@ var button=orderModalForm.querySelector('button[type="submit"]');
 var payload={lastName:orderModalForm.elements.lastName.value.trim(),firstName:orderModalForm.elements.firstName.value.trim(),phone:orderModalForm.elements.phone.value.trim(),wilaya:orderModalForm.elements.wilaya.value.trim(),municipality:orderModalForm.elements.municipality.value.trim(),product:orderModalForm.elements.product.value};
 button.disabled=true;orderModalStatus.textContent="Envoi en cours…";
 fetch(ORDER_API_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"application/x-www-form-urlencoded;charset=UTF-8"},body:new URLSearchParams({action:"order",order:JSON.stringify(payload)})})
-.then(function(){orderModalForm.reset();orderModalStatus.textContent="✅ Votre demande a été envoyée. Merci !";setTimeout(function(){orderModal.classList.remove("open")},900)})
+.then(function(){orderModalForm.reset();orderModalForm.hidden=true;orderModalStatus.textContent="";orderSuccess.hidden=false})
 .catch(function(error){console.error("Impossible d’envoyer la demande.",error);orderModalStatus.textContent="Échec de l’envoi. Vérifiez votre connexion et réessayez."})
 .finally(function(){button.disabled=false})
 });
