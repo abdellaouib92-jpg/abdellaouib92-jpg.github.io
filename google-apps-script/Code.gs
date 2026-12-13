@@ -1,21 +1,21 @@
 const SHEET_NAME = "Demandes";
-const HEADERS = ["Date", "Nom", "Téléphone", "Wilaya / commune", "Produit", "Quantité", "Détails"];
+const HEADERS = ["Date", "Nom", "Prénom", "Téléphone", "Wilaya", "Commune / baladiya", "Produit"];
 
 function doPost(e) {
   try {
     if (e.parameter.action !== "order") throw new Error("Action invalide.");
     const order = JSON.parse(e.parameter.order || "{}");
-    const name = clean_(order.name, 100);
+    const lastName = clean_(order.lastName, 60);
+    const firstName = clean_(order.firstName, 60);
     const phone = clean_(order.phone, 30);
-    const location = clean_(order.location, 120);
+    const wilaya = clean_(order.wilaya, 60);
+    const municipality = clean_(order.municipality, 80);
     const product = clean_(order.product, 150);
-    const details = clean_(order.details, 500);
-    const quantity = Number(order.quantity);
-    if (!name || !phone || !location || !product || !Number.isInteger(quantity) || quantity < 1 || quantity > 20) {
+    if (!lastName || !firstName || !phone || !wilaya || !municipality || !product) {
       throw new Error("Les informations de commande sont invalides.");
     }
     const sheet = getSheet_();
-    sheet.appendRow([new Date(), name, phone, location, product, quantity, details]);
+    sheet.appendRow([new Date(), lastName, firstName, phone, wilaya, municipality, product]);
     return ContentService.createTextOutput(JSON.stringify({success: true}))
       .setMimeType(ContentService.MimeType.JSON);
   } catch (error) {
@@ -39,12 +39,12 @@ function doGet(e) {
       success: true,
       orders: rows.filter(row => row[0]).map(row => ({
         createdAt: row[0] instanceof Date ? row[0].toISOString() : String(row[0]),
-        name: String(row[1]),
-        phone: String(row[2]),
-        location: String(row[3]),
-        product: String(row[4]),
-        quantity: String(row[5]),
-        details: String(row[6] || "")
+        lastName: String(row[1]),
+        firstName: String(row[2]),
+        phone: String(row[3]),
+        wilaya: String(row[4]),
+        municipality: String(row[5]),
+        product: String(row[6])
       }))
     };
   }

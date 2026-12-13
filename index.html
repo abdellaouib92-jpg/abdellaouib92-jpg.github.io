@@ -99,12 +99,12 @@ footer a{color:var(--ink)}
 <h2>Demander un produit</h2>
 <p class="note">Remplissez le formulaire et votre demande sera envoyée à notre équipe.</p>
 <form id="requestForm">
-<label>Nom complet<input name="name" required maxlength="100" autocomplete="name"></label>
-<label>Téléphone<input name="phone" required maxlength="30" type="tel" autocomplete="tel"></label>
-<label>Wilaya / commune<input name="location" required maxlength="120" autocomplete="address-level1"></label>
+<label>Nom<input name="lastName" required maxlength="60" autocomplete="family-name"></label>
+<label>Prénom<input name="firstName" required maxlength="60" autocomplete="given-name"></label>
+<label>Numéro de téléphone<input name="phone" required maxlength="30" type="tel" autocomplete="tel"></label>
+<label>Wilaya<input name="wilaya" required maxlength="60" autocomplete="address-level1"></label>
+<label>Commune / baladiya<input name="municipality" required maxlength="80" autocomplete="address-level2"></label>
 <label>Produit souhaité<select name="product" id="requestProduct" required><option value="">Choisir un produit</option></select></label>
-<label>Quantité<input name="quantity" type="number" min="1" max="20" value="1" required></label>
-<label class="wide">Détails (taille, couleur, adresse…)<textarea name="details" maxlength="500"></textarea></label>
 <button class="wide" type="submit">Envoyer la demande</button>
 </form>
 <p class="request-status" id="requestStatus" aria-live="polite"></p>
@@ -192,7 +192,7 @@ event.preventDefault();
 var status=document.getElementById("requestStatus");
 if(!ORDER_API_URL){status.textContent="Le formulaire sera disponible dès que l’administration aura terminé sa configuration.";return}
 var form=event.currentTarget,button=form.querySelector('button[type="submit"]');
-var payload={name:form.elements.name.value.trim(),phone:form.elements.phone.value.trim(),location:form.elements.location.value.trim(),product:form.elements.product.value,quantity:form.elements.quantity.value,details:form.elements.details.value.trim()};
+var payload={lastName:form.elements.lastName.value.trim(),firstName:form.elements.firstName.value.trim(),phone:form.elements.phone.value.trim(),wilaya:form.elements.wilaya.value.trim(),municipality:form.elements.municipality.value.trim(),product:form.elements.product.value};
 button.disabled=true;status.textContent="Envoi en cours…";
 fetch(ORDER_API_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"application/x-www-form-urlencoded;charset=UTF-8"},body:new URLSearchParams({action:"order",order:JSON.stringify(payload)})})
 .then(function(){form.reset();status.textContent="Votre demande a été envoyée. Merci !"})

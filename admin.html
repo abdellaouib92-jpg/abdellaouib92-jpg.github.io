@@ -236,10 +236,10 @@
         result.orders.slice().reverse().forEach(function(order){
           const card=document.createElement("article");
           card.className="order-card";
-          const title=document.createElement("h3");title.textContent=order.product+" × "+order.quantity;
+          const title=document.createElement("h3");title.textContent=order.product;
           const date=document.createElement("small");date.className="muted";date.textContent=new Date(order.createdAt).toLocaleString("fr-FR");
           card.appendChild(title);card.appendChild(date);
-          [["Client",order.name],["Téléphone",order.phone],["Wilaya / commune",order.location],["Détails",order.details||"—"]].forEach(function(pair){
+          [["Nom",order.lastName],["Prénom",order.firstName],["Téléphone",order.phone],["Wilaya",order.wilaya],["Commune / baladiya",order.municipality]].forEach(function(pair){
             const line=document.createElement("p");line.textContent=pair[0]+": "+pair[1];card.appendChild(line)
           });
           orderList.appendChild(card)
