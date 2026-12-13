@@ -22,6 +22,7 @@
     .login.open{display:none}
     .top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}
     .top h1{margin:0}
+    .top-actions{display:flex;gap:8px;flex-wrap:wrap}
     .status{min-height:22px;margin:10px 0 0;color:var(--mute)}
     .publish{width:100%;margin-top:8px}
     .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,.7fr);gap:16px}
@@ -71,7 +72,10 @@
         <h1>Produits Stellora</h1>
         <p class="muted">Ajoutez, modifiez ou supprimez les produits, puis publiez-les sur GitHub.</p>
       </div>
-      <button class="secondary" id="logout" type="button">Déconnexion</button>
+      <div class="top-actions">
+        <button class="secondary" id="openOrders" type="button">Demandes des clients</button>
+        <button class="secondary" id="logout" type="button">Déconnexion</button>
+      </div>
     </div>
     <div class="grid">
       <section class="panel">
@@ -204,6 +208,11 @@
       openApp()
     });
     document.getElementById("logout").addEventListener("click",closeApp);
+    document.getElementById("openOrders").addEventListener("click",function(){
+      const ordersSection=document.querySelector(".orders");
+      ordersSection.scrollIntoView({behavior:"smooth",block:"start"});
+      document.getElementById("ordersKey").focus({preventScroll:true});
+    });
     const ordersInput=document.getElementById("ordersKey");
     const ordersStatus=document.getElementById("ordersStatus");
     const orderList=document.getElementById("orderList");
