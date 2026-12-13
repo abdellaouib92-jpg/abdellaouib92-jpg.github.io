@@ -243,7 +243,7 @@ var button=orderModalForm.querySelector('button[type="submit"]');
 var payload={lastName:orderModalForm.elements.lastName.value.trim(),firstName:orderModalForm.elements.firstName.value.trim(),phone:orderModalForm.elements.phone.value.trim(),wilaya:orderModalForm.elements.wilaya.value.trim(),municipality:orderModalForm.elements.municipality.value.trim(),product:orderModalForm.elements.product.value};
 button.disabled=true;orderModalStatus.textContent="Envoi en cours…";
 fetch(ORDER_API_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"application/x-www-form-urlencoded;charset=UTF-8"},body:new URLSearchParams({action:"order",order:JSON.stringify(payload)})})
-.then(function(){orderModalForm.reset();orderModalStatus.textContent="Votre demande a été envoyée. Merci !";setTimeout(function(){orderModal.classList.remove("open")},900)})
+.then(function(){orderModalForm.reset();orderModalStatus.textContent="✨ Votre demande a été envoyée. Merci !";setTimeout(function(){orderModal.classList.remove("open")},900)})
 .catch(function(error){console.error("Impossible d’envoyer la demande.",error);orderModalStatus.textContent="Échec de l’envoi. Vérifiez votre connexion et réessayez."})
 .finally(function(){button.disabled=false})
 });
@@ -255,7 +255,7 @@ var form=event.currentTarget,button=form.querySelector('button[type="submit"]');
 var payload={lastName:form.elements.lastName.value.trim(),firstName:form.elements.firstName.value.trim(),phone:form.elements.phone.value.trim(),wilaya:form.elements.wilaya.value.trim(),municipality:form.elements.municipality.value.trim(),product:form.elements.product.value};
 button.disabled=true;status.textContent="Envoi en cours…";
 fetch(ORDER_API_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"application/x-www-form-urlencoded;charset=UTF-8"},body:new URLSearchParams({action:"order",order:JSON.stringify(payload)})})
-.then(function(){form.reset();status.textContent="Votre demande a été envoyée. Merci !"})
+.then(function(){form.reset();status.textContent="✨ Votre demande a été envoyée. Merci !"})
 .catch(function(error){console.error("Impossible d’envoyer la demande.",error);status.textContent="Échec de l’envoi. Vérifiez votre connexion et réessayez."})
 .finally(function(){button.disabled=false})
 });
