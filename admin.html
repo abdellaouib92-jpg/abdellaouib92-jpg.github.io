@@ -22,6 +22,8 @@
     .login.open{display:none}
     .top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}
     .top h1{margin:0}
+    .status{min-height:22px;margin:10px 0 0;color:var(--mute)}
+    .publish{width:100%;margin-top:8px}
     .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,.7fr);gap:16px}
     form{display:grid;gap:10px}
     label{display:grid;gap:6px;font-size:.9rem}
@@ -42,11 +44,12 @@
     <div class="box">
       <h1>Administration Stellora</h1>
       <form id="loginForm">
-        <label>Mot de passe
-          <input id="password" type="password" autocomplete="current-password" required>
+        <label>Token GitHub (droits lecture/écriture sur le dépôt)
+          <input id="password" type="password" autocomplete="off" required>
         </label>
+        <p class="muted">Le token reste uniquement dans cet onglet et n'est jamais écrit dans le site.</p>
         <p class="error" id="loginError"></p>
-        <button type="submit">Se connecter</button>
+        <button type="submit">Ouvrir l'administration</button>
       </form>
     </div>
   </main>
@@ -55,7 +58,7 @@
     <div class="top">
       <div>
         <h1>Produits Stellora</h1>
-        <p class="muted">Les modifications restent privées à ce navigateur.</p>
+        <p class="muted">Ajoutez, modifiez ou supprimez les produits, puis publiez-les sur GitHub.</p>
       </div>
       <button class="secondary" id="logout" type="button">Déconnexion</button>
     </div>
@@ -93,6 +96,8 @@
         <h2>Catalogue local</h2>
         <div class="list" id="list"></div>
         <button class="secondary" type="button" id="exportJson" style="width:100%;margin-top:12px">Télécharger products.json</button>
+        <button class="publish" type="button" id="publishJson">Publier sur GitHub</button>
+        <p class="status" id="publishStatus" aria-live="polite"></p>
       </aside>
     </div>
   </main>
@@ -100,7 +105,10 @@
   <script>
     const STORAGE_KEY="stellora-admin-products";
     const AUTH_KEY="stellora-admin-auth";
-    const PASSWORD="b06rahi.m2004";
+    const TOKEN_KEY="stellora-admin-token";
+    const OWNER="abdellaouib92-jpg";
+    const REPO="abdellaouib92-jpg.github.io";
+    const BRANCH="main";
     const login=document.getElementById("login");
     const app=document.getElementById("app");
     const loginError=document.getElementById("loginError");
@@ -122,19 +130,22 @@
       login.classList.add("open");app.classList.add("open");render()
     }
     function closeApp(){
-      sessionStorage.removeItem(AUTH_KEY);login.classList.remove("open");app.classList.remove("open")
+      sessionStorage.removeItem(AUTH_KEY);sessionStorage.removeItem(TOKEN_KEY);login.classList.remove("open");app.classList.remove("open")
       document.getElementById("password").value="";
     }
-    if(sessionStorage.getItem(AUTH_KEY)==="true")openApp();
+    if(sessionStorage.getItem(AUTH_KEY)==="true"&&sessionStorage.getItem(TOKEN_KEY))openApp();
 
     document.getElementById("loginForm").addEventListener("submit",function(event){
       event.preventDefault();
-      if(document.getElementById("password").value!==PASSWORD){
-        loginError.textContent="Mot de passe incorrect.";
+      const token=document.getElementById("password").value.trim();
+      if(!token){
+        loginError.textContent="Le token GitHub est obligatoire.";
         return
       }
       sessionStorage.setItem(AUTH_KEY,"true");
+      sessionStorage.setItem(TOKEN_KEY,token);
       loginError.textContent="";
+      document.getElementById("password").value="";
       openApp()
     });
     document.getElementById("logout").addEventListener("click",closeApp);
@@ -263,6 +274,119 @@
       }
       render()
     }).catch(function(){render()});
+
+    function githubRequest(path,token,options){
+      const settings=Object.assign({headers:{
+        "Accept":"application/vnd.github+json",
+        "Authorization":"Bearer "+token,
+        "X-GitHub-Api-Version":"2022-11-28"
+      }},options||{});
+      return fetch("https://api.github.com"+path,settings).then(async function(response){
+        const body=await response.json().catch(function(){return {}});
+        if(!response.ok){
+          throw new Error(body.message||("Erreur GitHub ("+response.status+")"));
+        }
+        return body;
+      })
+    }
+
+    function toBase64(dataUrl){
+      return dataUrl.split(",")[1]||""
+    }
+
+    function utf8ToBase64(value){
+      const bytes=new TextEncoder().encode(value);
+      let binary="";
+      bytes.forEach(function(byte){binary+=String.fromCharCode(byte)});
+      return btoa(binary)
+    }
+
+    function safeFileName(id,mime){
+      const extension=(mime.match(/(?:jpeg|png|webp|gif)$/)||["jpg"])[0];
+      return String(id).replace(/[^a-zA-Z0-9_-]/g,"").slice(0,70)+"."+extension
+    }
+
+    document.getElementById("publishJson").addEventListener("click",async function(){
+      const status=document.getElementById("publishStatus");
+      const token=sessionStorage.getItem(TOKEN_KEY);
+      if(!token){
+        status.textContent="Veuillez vous reconnecter avec un token GitHub.";
+        closeApp();
+        return
+      }
+      const button=document.getElementById("publishJson");
+      button.disabled=true;
+      status.textContent="Publication en cours...";
+      try{
+        const published=JSON.parse(JSON.stringify(products));
+        for(let index=0;index<published.length;index++){
+          const product=published[index];
+          if(product.image&&product.image.startsWith("data:image/")){
+            const comma=product.image.indexOf(",");
+            const mime=(product.image.slice(5,comma).split(";")[0]||"image/jpeg");
+            const fileName=safeFileName(product.id||("produit-"+(index+1)),mime);
+            const path="images/"+fileName;
+            let sha;
+            try{
+              const current=await githubRequest("/repos/"+OWNER+"/"+REPO+"/contents/"+path+"?ref="+BRANCH,token);
+              sha=current.sha
+            }catch(e){}
+            await githubRequest("/repos/"+OWNER+"/"+REPO+"/contents/"+path,token,{
+              method:"PUT",
+              headers:{
+                "Accept":"application/vnd.github+json",
+                "Authorization":"Bearer "+token,
+                "X-GitHub-Api-Version":"2022-11-28",
+                "Content-Type":"application/json"
+              },
+              body:JSON.stringify({
+                message:"Ajouter l'image du produit "+(product.n||"Stellora"),
+                content:toBase64(product.image),
+                branch:BRANCH,
+                sha:sha
+              })
+            });
+            product.image=path;
+            const localProduct=products.find(function(item){return item.id===product.id});
+            if(localProduct)localProduct.image=path
+          }
+        }
+        saveProducts();
+
+        const publicProducts=published.map(function(product){
+          const item={n:product.n,c:product.c,p:product.p,t:product.t,image:product.image||""};
+          if(product.l)item.l=product.l;
+          return item
+        });
+        const productsPath="/repos/"+OWNER+"/"+REPO+"/contents/products.json";
+        let sha;
+        try{
+          const current=await githubRequest(productsPath+"?ref="+BRANCH,token);
+          sha=current.sha
+        }catch(e){}
+        await githubRequest(productsPath,token,{
+          method:"PUT",
+          headers:{
+            "Accept":"application/vnd.github+json",
+            "Authorization":"Bearer "+token,
+            "X-GitHub-Api-Version":"2022-11-28",
+            "Content-Type":"application/json"
+          },
+          body:JSON.stringify({
+            message:"Mettre a jour le catalogue Stellora",
+            content:utf8ToBase64(JSON.stringify(publicProducts,null,2)+"\n"),
+            branch:BRANCH,
+            sha:sha
+          })
+        });
+        status.textContent="Publié ! GitHub Pages mettra le site à jour sous quelques instants.";
+        render()
+      }catch(error){
+        status.textContent="Publication impossible : "+error.message;
+      }finally{
+        button.disabled=false
+      }
+    });
   </script>
 </body>
 </html>

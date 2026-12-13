@@ -5,15 +5,15 @@ Site vitrine de la boutique Stellora. Les commandes sont envoyées par WhatsApp.
 ## Gérer les produits
 
 Une page d’administration séparée est disponible sur `/admin.html`. Elle est
-protégée par un mot de passe côté navigateur. Ce mot de passe ne doit pas être
-considéré comme une sécurité serveur : toute personne ayant accès aux fichiers
-du dépôt peut inspecter son implémentation.
+protégée par un token GitHub utilisé uniquement pour publier le catalogue.
+Créez un fine-grained personal access token avec accès en écriture au contenu
+du dépôt `abdellaouib92-jpg/abdellaouib92-jpg.github.io`, puis saisissez-le dans
+`/admin.html`. Le token reste dans la session de cet onglet : il n'est pas ajouté
+aux fichiers du site.
 
-Il n’y a pas de panneau d’administration visible sur le site client. Pour ajouter,
-modifier ou retirer un produit, connectez-vous à GitHub avec un compte ayant accès
-en écriture au dépôt, puis modifiez `products.json`. Les clients peuvent consulter
-le catalogue public, mais seuls les collaborateurs autorisés du dépôt peuvent le
-modifier.
+Dans l'administration, ajoutez ou modifiez les produits puis cliquez sur
+**Publier sur GitHub**. Les images sont envoyées dans `images/` et le catalogue
+dans `products.json`. GitHub Pages publie ensuite automatiquement les changements.
 
 Chaque produit utilise ces champs :
 

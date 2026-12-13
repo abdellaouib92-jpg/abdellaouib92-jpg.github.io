@@ -50,6 +50,7 @@ footer{padding:28px 18px;text-align:center;color:var(--mute);border-top:1px soli
 footer a{color:var(--ink)}
 .order.pay{background:transparent;color:var(--ink);border:1px solid var(--gold)}
 .chat-fab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:20;background:var(--gold);color:#000;border:0;border-radius:999px;padding:13px 20px;font:inherit;font-weight:600;cursor:pointer;box-shadow:0 6px 24px rgba(0,0,0,.5)}
+.wa-fab{position:fixed;right:16px;bottom:calc(78px + env(safe-area-inset-bottom,0px));z-index:20;background:#25D366;color:#fff;border-radius:999px;padding:13px 18px;font:inherit;font-weight:700;text-decoration:none;box-shadow:0 6px 24px rgba(0,0,0,.5)}
 .chat{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:21;width:min(360px,calc(100vw - 32px));max-height:min(520px,calc(100% - 32px));display:none;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 18px 54px rgba(0,0,0,.45);backdrop-filter:blur(14px)}
 .chat.open{display:flex}
 .chat-h{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line);font-weight:600}
@@ -85,6 +86,7 @@ footer a{color:var(--ink)}
 <p class="note">Paiement à la livraison. Cliquez sur « Commander » : un message WhatsApp prêt à envoyer s’ouvre avec l’article choisi.</p>
 </main>
 <footer>© Stellora. Suivez-nous sur <a href="https://www.tiktok.com/@stellora_shop" target="_blank" rel="noopener">TikTok</a>.</footer>
+<a class="wa-fab" href="https://wa.me/213699098536" target="_blank" rel="noopener">WhatsApp</a>
 <button class="chat-fab" id="fab" aria-expanded="false" aria-controls="chat">Une question ?</button>
 <div class="chat" id="chat" role="dialog" aria-label="Aide Stellora">
 <div class="chat-h"><span>Stellora</span><button id="x" aria-label="Fermer">×</button></div>
