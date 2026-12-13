@@ -8,41 +8,49 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#000;--ink:#F5F1EA;--mute:#9A958C;--card:#0E0E0E;--line:#262626;--gold:#D8B56A;--rose:#D8B56A;--hero:#000;--hero-ink:#F5F1EA;color-scheme:dark;
+:root{--bg:#050817;--ink:#F5F1EA;--mute:#A7AEC4;--card:rgba(13,18,40,.88);--line:rgba(180,195,255,.18);--gold:#E8C77A;--rose:#E8C77A;--hero:#070B1B;--hero-ink:#F5F1EA;color-scheme:dark;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-:root[data-theme="light"]{--bg:#000;--ink:#F5F1EA;--mute:#9A958C;--card:#0E0E0E;--line:#262626;--hero:#000;color-scheme:dark}
+:root[data-theme="light"]{--bg:#050817;--ink:#F5F1EA;--mute:#A7AEC4;--card:rgba(13,18,40,.88);--line:rgba(180,195,255,.18);--hero:#070B1B;color-scheme:dark}
 *,*::before,*::after{box-sizing:border-box}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:Figtree,system-ui,sans-serif;line-height:1.55}
+body{margin:0;background:radial-gradient(ellipse at 50% -18%,#17254b 0,transparent 58%),linear-gradient(180deg,#080d20 0%,var(--bg) 62%);background-attachment:fixed;color:var(--ink);font-family:Figtree,system-ui,sans-serif;line-height:1.55;isolation:isolate}
+.starfield{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.62;background-image:radial-gradient(1px 1px at 18px 24px,#fff 50%,transparent 55%),radial-gradient(1.5px 1.5px at 94px 138px,#E8C77A 50%,transparent 55%),radial-gradient(1px 1px at 168px 72px,#BFD4FF 50%,transparent 55%),radial-gradient(1px 1px at 42px 194px,#fff 50%,transparent 55%);background-size:220px 220px,280px 280px,190px 190px,310px 310px}
 h1,h2,h3{font-family:'Bricolage Grotesque',Georgia,sans-serif;line-height:1.05;margin:0}
-.hero{background:var(--hero);color:var(--hero-ink);padding:64px 22px 56px;position:relative;overflow:hidden}
+.hero{background:linear-gradient(180deg,rgba(8,13,31,.38),rgba(5,8,23,.94));color:var(--hero-ink);padding:64px 22px 56px;position:relative;overflow:hidden;border-bottom:1px solid rgba(180,195,255,.13)}
 .hero::before{content:"";position:absolute;inset:0;background-image:radial-gradient(1.5px 1.5px at 12% 20%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 70% 14%,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 88% 60%,var(--gold) 50%,transparent 51%),radial-gradient(1px 1px at 30% 78%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 55% 40%,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 6% 66%,var(--rose) 50%,transparent 51%);opacity:.9}
 .hero>div{position:relative;max-width:760px;margin:0 auto}
-.hero h1{font-size:clamp(3.2rem,15vw,7rem);font-weight:800;letter-spacing:-.03em}
+.hero h1{font-size:clamp(3.2rem,15vw,7rem);font-weight:800;letter-spacing:-.03em;text-shadow:0 0 34px rgba(232,199,122,.16)}
 .hero h1 span{color:var(--gold)}
+.eyebrow{color:var(--gold);font-size:.76rem;letter-spacing:.24em;font-weight:700;margin:0 0 12px}
 .hero p{max-width:34ch;color:#BDB8AE;font-size:1.1rem;margin:18px 0 26px}
-.btn{display:inline-block;padding:13px 22px;border-radius:999px;font-weight:600;text-decoration:none;border:2px solid var(--gold);cursor:pointer;font:inherit;font-weight:600}
-.btn.fill{background:var(--gold);color:#000}
+.btn{display:inline-block;padding:13px 22px;border-radius:999px;font-weight:600;text-decoration:none;border:2px solid var(--gold);cursor:pointer;font:inherit;font-weight:600;transition:transform .2s ease,box-shadow .2s ease,background .2s ease}
+.btn:hover{transform:translateY(-2px);box-shadow:0 8px 26px rgba(232,199,122,.2)}
+.btn.fill{background:var(--gold);color:#080b17}
 .btn.line{color:var(--hero-ink);margin-left:8px}
 .btn:focus-visible,.tab:focus-visible{outline:3px solid var(--rose);outline-offset:3px}
 main{max-width:980px;margin:0 auto;padding:36px 18px 56px}
+.section-kicker{display:block;color:var(--gold);font-size:.75rem;letter-spacing:.18em;text-transform:uppercase;margin-bottom:8px}
+main h2{font-size:clamp(1.8rem,5vw,2.5rem)}
 .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 24px}
-.tab{padding:9px 18px;border-radius:999px;border:1.5px solid var(--line);background:transparent;color:var(--ink);font:inherit;cursor:pointer}
-.tab[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tab{padding:9px 18px;border-radius:999px;border:1.5px solid var(--line);background:rgba(13,18,40,.58);color:var(--ink);font:inherit;cursor:pointer;transition:background .2s ease,border-color .2s ease,transform .2s ease}
+.tab:hover{border-color:var(--gold);transform:translateY(-1px)}
+.tab[aria-pressed="true"]{background:var(--gold);color:#080b17;border-color:var(--gold)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:6px;overflow:hidden;display:flex;flex-direction:column}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;backdrop-filter:blur(8px);transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease}
+.card:hover{transform:translateY(-4px);border-color:rgba(232,199,122,.55);box-shadow:0 16px 38px rgba(0,0,0,.24)}
 .pic{aspect-ratio:4/5;display:grid;place-items:center;font-size:3.2rem;color:var(--gold)}
-.info{padding:14px 14px 16px;display:flex;flex-direction:column;gap:6px;flex:1}
+.info{padding:16px;display:flex;flex-direction:column;gap:7px;flex:1}
 .info h3{font-size:1.1rem}
 .info small{color:var(--mute)}
 .price{font-weight:600;margin-top:auto}
-.order{margin-top:8px;text-align:center;background:var(--ink);color:var(--bg);border:0;border-radius:12px;padding:11px;text-decoration:none;font-weight:600}
+.order{margin-top:8px;text-align:center;background:var(--gold);color:#080b17;border:0;border-radius:12px;padding:11px;text-decoration:none;font-weight:700;transition:filter .2s ease,transform .2s ease}
+.order:hover{filter:brightness(1.08);transform:translateY(-1px)}
 .note{margin-top:32px;padding:18px;border-radius:16px;background:var(--card);border:1px solid var(--line);color:var(--mute)}
-footer{padding:28px 18px;text-align:center;color:var(--mute);border-top:1px solid var(--line)}
+footer{padding:28px 18px;text-align:center;color:var(--mute);border-top:1px solid var(--line);background:rgba(5,8,23,.55)}
 footer a{color:var(--ink)}
 .order.pay{background:transparent;color:var(--ink);border:1px solid var(--gold)}
 .chat-fab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:20;background:var(--gold);color:#000;border:0;border-radius:999px;padding:13px 20px;font:inherit;font-weight:600;cursor:pointer;box-shadow:0 6px 24px rgba(0,0,0,.5)}
-.chat{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:21;width:min(360px,calc(100vw - 32px));max-height:min(520px,calc(100% - 32px));display:none;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.chat{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:21;width:min(360px,calc(100vw - 32px));max-height:min(520px,calc(100% - 32px));display:none;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 18px 54px rgba(0,0,0,.45);backdrop-filter:blur(14px)}
 .chat.open{display:flex}
 .chat-h{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line);font-weight:600}
 .chat-h button{background:none;border:0;color:var(--ink);font-size:1.4rem;cursor:pointer}
@@ -57,17 +65,20 @@ footer a{color:var(--ink)}
 .in button{border:0;border-radius:999px;background:var(--ink);color:var(--bg);padding:0 16px;font:inherit;font-weight:600;cursor:pointer}
 .chat-fab:focus-visible,.chat button:focus-visible,.in input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .pic img{width:100%;height:100%;object-fit:cover}
-@media (prefers-reduced-motion:no-preference){.hero h1{animation:rise .9s ease both}@keyframes rise{from{opacity:0;transform:translateY(14px)}}}
+@media (prefers-reduced-motion:no-preference){.hero h1{animation:rise .9s ease both}.starfield{animation:twinkle 7s ease-in-out infinite alternate}@keyframes rise{from{opacity:0;transform:translateY(14px)}}@keyframes twinkle{from{opacity:.38}to{opacity:.72}}}
 </style>
 </head>
 <body>
+<div class="starfield" aria-hidden="true"></div>
 <header class="hero"><div>
+<p class="eyebrow">✦ STYLE &amp; ÉCLAT ✦</p>
 <h1>Stello<span>ra</span></h1>
 <p>Des vêtements et des accessoires qui brillent, comme vus sur TikTok.</p>
 <a class="btn fill" href="#catalogue">Voir les articles</a>
 <a class="btn line" id="tt" href="https://www.tiktok.com/@brahimabdellaoui00" target="_blank" rel="noopener">Notre TikTok</a>
 </div></header>
 <main id="catalogue">
+<span class="section-kicker">La sélection Stellora</span>
 <h2>Nos articles</h2>
 <div class="tabs" id="tabs"></div>
 <div class="grid" id="grid"></div>
@@ -83,8 +94,7 @@ footer a{color:var(--ink)}
 </div>
 <script>
 var WA="213699098536";
-var defaultItems=[];
-var items=defaultItems;
+var items=[];
 var cats=["Tout","Vêtements","Accessoires"],cur="Tout";
 var tabs=document.getElementById("tabs"),grid=document.getElementById("grid");
 function fmt(n){return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g," ")+" DA"}
@@ -95,13 +105,43 @@ grid.innerHTML="";
 items.filter(function(i){return cur==="Tout"||i.c===cur}).forEach(function(i){
 var msg=encodeURIComponent("Bonjour Stellora, je veux commander : "+i.n+" ("+fmt(i.p)+")");
 var d=document.createElement("article");d.className="card";
-var image=i.image?' <img src="'+i.image+'" alt="'+i.n+'">':'✦';
-d.innerHTML='<div class="pic" style="'+(i.image?'':'background:linear-gradient(160deg,#1e1e1e,#080808)')+'">'+image+'</div><div class="info"><h3>'+i.n+'</h3><small>'+i.t+'</small><span class="price">'+fmt(i.p)+'</span><a class="order" target="_blank" rel="noopener" href="https://wa.me/'+WA+'?text='+msg+'">Commander</a>'+(i.l&&i.l.indexOf('https://')===0?'<a class="order pay" target="_blank" rel="noopener" href="'+i.l+'">Payer par carte</a>':'')+'</div>';
-grid.appendChild(d)})}
+var pic=document.createElement("div");pic.className="pic";
+if(i.image){var image=document.createElement("img");image.src=i.image;image.alt=i.n;pic.appendChild(image)}
+else{pic.style.background="linear-gradient(160deg,#1e1e1e,#080808)";pic.textContent="✦"}
+var info=document.createElement("div");info.className="info";
+var name=document.createElement("h3");name.textContent=i.n;
+var description=document.createElement("small");description.textContent=i.t;
+var price=document.createElement("span");price.className="price";price.textContent=fmt(i.p);
+var order=document.createElement("a");order.className="order";order.target="_blank";order.rel="noopener";
+order.href="https://wa.me/"+WA+"?text="+msg;order.textContent="Commander";
+info.appendChild(name);info.appendChild(description);info.appendChild(price);info.appendChild(order);
+if(i.l){var pay=document.createElement("a");pay.className="order pay";pay.target="_blank";pay.rel="noopener";pay.href=i.l;pay.textContent="Payer par carte";info.appendChild(pay)}
+d.appendChild(pic);d.appendChild(info);
+grid.appendChild(d)});
 if(!grid.children.length){
 var empty=document.createElement("p");empty.className="note";empty.textContent="Aucun produit pour le moment.";
 grid.appendChild(empty)
 }
+}
+function validateProduct(product){
+if(!product||typeof product.n!=="string"||!product.n.trim()||(product.c!=="Vêtements"&&product.c!=="Accessoires")||!Number.isFinite(product.p)||product.p<=0||typeof product.t!=="string")throw new Error("Un produit dans products.json est invalide.");
+if(product.image!==undefined&&typeof product.image!=="string")throw new Error("L’image d’un produit dans products.json est invalide.");
+if(product.l!==undefined){try{if(new URL(product.l).protocol!=="https:")throw new Error()}catch(e){throw new Error("Le lien de paiement d’un produit doit utiliser HTTPS.")}}
+return product
+}
+function showCatalogError(error){
+console.error("Impossible de charger le catalogue Stellora.",error);
+tabs.innerHTML="";grid.innerHTML="";
+var message=document.createElement("p");message.className="note";message.textContent="Le catalogue est momentanément indisponible. Veuillez réessayer plus tard.";
+grid.appendChild(message)
+}
+fetch("./products.json",{cache:"no-store"}).then(function(response){
+if(!response.ok)throw new Error("products.json: HTTP "+response.status);
+return response.json()
+}).then(function(data){
+if(!Array.isArray(data))throw new Error("products.json doit contenir une liste de produits.");
+items=data.map(validateProduct);draw()
+}).catch(showCatalogError);
 var msgs=document.getElementById('msgs'),box=document.getElementById('chat'),fab=document.getElementById('fab'),inp=document.getElementById('q');
 var QA=[{k:['prix','ثمن','سعر','bch7al','bchhal','combien'],a:'Le prix de chaque article est affiché sous sa photo, en DA.'},{k:['livraison','توصيل','wilaya','delai','livrer'],a:'La livraison dépend de votre wilaya : le prix et le délai vous sont confirmés sur WhatsApp.'},{k:['paiement','payement','دفع','cash','payer'],a:'Le paiement se fait à la livraison.'},{k:['taille','مقاس','size','pointure'],a:'Dites-nous la taille que vous cherchez sur WhatsApp, on vous confirme ce qui est disponible.'},{k:['commander','commande','طلب','acheter','nechri'],a:'Cliquez sur « Commander » sous l’article : un message WhatsApp prêt à envoyer s’ouvre.'},{k:['echange','retour','rembours','إرجاع'],a:'Pour un échange ou un retour, écrivez-nous sur WhatsApp avec le nom de l’article.'}];
 function norm(s){return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')}
