@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Stellora - Administration</title>
+  <style>
+    :root{--bg:#050817;--card:#0d1228;--line:rgba(180,195,255,.18);--ink:#f5f1ea;--mute:#a7aec4;--gold:#e8c77a}
+    *{box-sizing:border-box}
+    body{margin:0;background:radial-gradient(ellipse at 50% -20%,#17254b,transparent 58%),var(--bg);color:var(--ink);font-family:system-ui,sans-serif;min-height:100vh}
+    button,input,select,textarea{font:inherit}
+    .login,.app{width:min(860px,calc(100% - 32px));margin:32px auto}
+    .login{max-width:420px;margin-top:18vh}
+    .box,.panel{background:rgba(13,18,40,.94);border:1px solid var(--line);border-radius:16px;padding:20px}
+    h1,h2{margin-top:0}
+    .login h1{font-size:1.6rem}
+    .muted{color:var(--mute)}
+    .error{min-height:22px;color:#ff9b9b}
+    .app{display:none}
+    .app.open{display:block}
+    .login.open{display:none}
+    .top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}
+    .top h1{margin:0}
+    .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,.7fr);gap:16px}
+    form{display:grid;gap:10px}
+    label{display:grid;gap:6px;font-size:.9rem}
+    input,select,textarea{width:100%;border:1px solid var(--line);border-radius:10px;background:#080c1d;color:var(--ink);padding:11px 12px}
+    textarea{resize:vertical;min-height:82px}
+    button{border:1px solid var(--gold);border-radius:10px;background:var(--gold);color:#080b17;padding:11px 14px;font-weight:700;cursor:pointer}
+    button.secondary{background:transparent;color:var(--ink)}
+    button.danger{border-color:#b84b5b;background:transparent;color:#ff9b9b}
+    .list{display:grid;gap:8px}
+    .row{display:grid;grid-template-columns:64px 1fr auto;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:8px}
+    .thumb{width:64px;height:64px;object-fit:cover;border-radius:8px;background:#080c1d}
+    .row strong,.row small{display:block}
+    @media(max-width:720px){.grid{grid-template-columns:1fr}.top{align-items:flex-start}.row{grid-template-columns:58px 1fr auto}}
+  </style>
+</head>
+<body>
+  <main class="login" id="login">
+    <div class="box">
+      <h1>Administration Stellora</h1>
+      <form id="loginForm">
+        <label>Mot de passe
+          <input id="password" type="password" autocomplete="current-password" required>
+        </label>
+        <p class="error" id="loginError"></p>
+        <button type="submit">Se connecter</button>
+      </form>
+    </div>
+  </main>
+
+  <main class="app" id="app">
+    <div class="top">
+      <div>
+        <h1>Produits Stellora</h1>
+        <p class="muted">Les modifications restent privées à ce navigateur.</p>
+      </div>
+      <button class="secondary" id="logout" type="button">Déconnexion</button>
+    </div>
+    <div class="grid">
+      <section class="panel">
+        <h2 id="formTitle">Ajouter un produit</h2>
+        <form id="productForm">
+          <input id="productId" type="hidden">
+          <label>Nom
+            <input id="name" required maxlength="100">
+          </label>
+          <label>Catégorie
+            <select id="category" required>
+              <option value="Vêtements">Vêtements</option>
+              <option value="Accessoires">Accessoires</option>
+            </select>
+          </label>
+          <label>Prix en DA
+            <input id="price" type="number" min="1" step="1" required>
+          </label>
+          <label>Description
+            <textarea id="description" required maxlength="300"></textarea>
+          </label>
+          <label>Image
+            <input id="image" type="file" accept="image/*">
+          </label>
+          <label>Lien de paiement HTTPS (facultatif)
+            <input id="payLink" type="url" placeholder="https://...">
+          </label>
+          <button type="submit" id="submitButton">Ajouter</button>
+          <button class="secondary" type="button" id="cancelEdit" hidden>Annuler</button>
+        </form>
+      </section>
+      <aside class="panel">
+        <h2>Catalogue local</h2>
+        <div class="list" id="list"></div>
+        <button class="secondary" type="button" id="exportJson" style="width:100%;margin-top:12px">Télécharger products.json</button>
+      </aside>
+    </div>
+  </main>
+
+  <script>
+    const STORAGE_KEY="stellora-admin-products";
+    const AUTH_KEY="stellora-admin-auth";
+    const PASSWORD="b06rahi.m2004";
+    const login=document.getElementById("login");
+    const app=document.getElementById("app");
+    const loginError=document.getElementById("loginError");
+    const form=document.getElementById("productForm");
+    const list=document.getElementById("list");
+    let products=loadProducts();
+    let editingId="";
+
+    function loadProducts(){
+      try{return JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]")}catch(e){return []}
+    }
+    function saveProducts(){localStorage.setItem(STORAGE_KEY,JSON.stringify(products))}
+    function escapeHtml(value){
+      return String(value).replace(/[&<>"']/g,function(char){
+        return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]
+      })
+    }
+    function openApp(){
+      login.classList.add("open");app.classList.add("open");render()
+    }
+    function closeApp(){
+      sessionStorage.removeItem(AUTH_KEY);login.classList.remove("open");app.classList.remove("open")
+      document.getElementById("password").value="";
+    }
+    if(sessionStorage.getItem(AUTH_KEY)==="true")openApp();
+
+    document.getElementById("loginForm").addEventListener("submit",function(event){
+      event.preventDefault();
+      if(document.getElementById("password").value!==PASSWORD){
+        loginError.textContent="Mot de passe incorrect.";
+        return
+      }
+      sessionStorage.setItem(AUTH_KEY,"true");
+      loginError.textContent="";
+      openApp()
+    });
+    document.getElementById("logout").addEventListener("click",closeApp);
+
+    function resetForm(){
+      editingId="";
+      form.reset();
+      document.getElementById("productId").value="";
+      document.getElementById("formTitle").textContent="Ajouter un produit";
+      document.getElementById("submitButton").textContent="Ajouter";
+      document.getElementById("cancelEdit").hidden=true
+    }
+    document.getElementById("cancelEdit").addEventListener("click",resetForm);
+
+    form.addEventListener("submit",async function(event){
+      event.preventDefault();
+      const file=document.getElementById("image").files[0];
+      let image="";
+      if(editingId){
+        const existing=products.find(function(product){return product.id===editingId});
+        image=existing?existing.image||"": ""
+      }
+      if(file){
+        image=await new Promise(function(resolve,reject){
+          const reader=new FileReader();
+          reader.onload=function(){resolve(reader.result)};
+          reader.onerror=function(){reject(new Error("Impossible de lire l'image"))};
+          reader.readAsDataURL(file)
+        })
+      }
+      const payLink=document.getElementById("payLink").value.trim();
+      if(payLink){
+        try{
+          if(new URL(payLink).protocol!=="https:")throw new Error()
+        }catch(e){
+          alert("Le lien de paiement doit commencer par https://");
+          return
+        }
+      }
+      const product={
+        id:editingId||String(Date.now()),
+        n:document.getElementById("name").value.trim(),
+        c:document.getElementById("category").value,
+        p:Number(document.getElementById("price").value),
+        t:document.getElementById("description").value.trim(),
+        image:image
+      };
+      if(payLink)product.l=payLink;
+      if(editingId){
+        const index=products.findIndex(function(item){return item.id===editingId});
+        if(index>-1)products[index]=product
+      }else{
+        products.push(product)
+      }
+      saveProducts();render();resetForm()
+    });
+
+    function render(){
+      list.innerHTML="";
+      if(!products.length){
+        list.innerHTML='<p class="muted">Aucun produit enregistré.</p>';
+        return
+      }
+      products.forEach(function(product){
+        const row=document.createElement("div");
+        row.className="row";
+        const thumb=document.createElement("img");
+        thumb.className="thumb";thumb.alt="";thumb.src=product.image||"";
+        const label=document.createElement("div");
+        const title=document.createElement("strong");title.textContent=product.n;
+        const details=document.createElement("small");details.textContent=product.c+" - "+product.p+" DA";
+        label.appendChild(title);label.appendChild(details);
+        const actions=document.createElement("div");
+        actions.style.display="grid";actions.style.gap="6px";
+        const edit=document.createElement("button");edit.type="button";edit.className="secondary";edit.textContent="Modifier";
+        edit.addEventListener("click",function(){editProduct(product.id)});
+        const remove=document.createElement("button");remove.type="button";remove.className="danger";remove.textContent="Supprimer";
+        remove.addEventListener("click",function(){
+          if(!confirm("Supprimer "+product.n+" ?"))return;
+          products=products.filter(function(item){return item.id!==product.id});
+          saveProducts();render();resetForm()
+        });
+        actions.appendChild(edit);actions.appendChild(remove);
+        row.appendChild(thumb);row.appendChild(label);row.appendChild(actions);list.appendChild(row)
+      })
+    }
+
+    function editProduct(id){
+      const product=products.find(function(item){return item.id===id});
+      if(!product)return;
+      editingId=id;
+      document.getElementById("productId").value=id;
+      document.getElementById("name").value=product.n;
+      document.getElementById("category").value=product.c;
+      document.getElementById("price").value=product.p;
+      document.getElementById("description").value=product.t;
+      document.getElementById("payLink").value=product.l||"";
+      document.getElementById("formTitle").textContent="Modifier le produit";
+      document.getElementById("submitButton").textContent="Enregistrer";
+      document.getElementById("cancelEdit").hidden=false
+    }
+
+    document.getElementById("exportJson").addEventListener("click",function(){
+      const publicProducts=products.map(function(product){
+        const item={n:product.n,c:product.c,p:product.p,t:product.t,image:product.image||""};
+        if(product.l)item.l=product.l;
+        return item
+      });
+      const blob=new Blob([JSON.stringify(publicProducts,null,2)+"\n"],{type:"application/json"});
+      const url=URL.createObjectURL(blob);
+      const link=document.createElement("a");
+      link.href=url;link.download="products.json";link.click();
+      setTimeout(function(){URL.revokeObjectURL(url)},1000)
+    });
+
+    fetch("./products.json",{cache:"no-store"}).then(function(response){
+      if(!response.ok)return [];
+      return response.json()
+    }).then(function(remoteProducts){
+      if(!Array.isArray(remoteProducts)||remoteProducts.length===0)return;
+      if(products.length===0){
+        products=remoteProducts.map(function(product,index){
+          return Object.assign({id:"remote-"+index},product)
+        });
+        saveProducts()
+      }
+      render()
+    }).catch(function(){render()});
+  </script>
+</body>
+</html>

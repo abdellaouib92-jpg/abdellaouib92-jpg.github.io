@@ -4,6 +4,11 @@ Site vitrine de la boutique Stellora. Les commandes sont envoyées par WhatsApp.
 
 ## Gérer les produits
 
+Une page d’administration séparée est disponible sur `/admin.html`. Elle est
+protégée par un mot de passe côté navigateur. Ce mot de passe ne doit pas être
+considéré comme une sécurité serveur : toute personne ayant accès aux fichiers
+du dépôt peut inspecter son implémentation.
+
 Il n’y a pas de panneau d’administration visible sur le site client. Pour ajouter,
 modifier ou retirer un produit, connectez-vous à GitHub avec un compte ayant accès
 en écriture au dépôt, puis modifiez `products.json`. Les clients peuvent consulter
