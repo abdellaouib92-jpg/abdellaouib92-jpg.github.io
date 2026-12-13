@@ -41,6 +41,10 @@
     .order-card{border:1px solid var(--line);border-radius:12px;padding:12px}
     .order-card h3{margin:0 0 6px;font-size:1rem}
     .order-card p{margin:4px 0;overflow-wrap:anywhere}
+    .order-actions{display:flex;gap:8px;margin-top:10px}
+    .order-edit-form{display:grid;gap:8px;margin-top:10px}
+    .order-edit-form .order-edit-actions{display:flex;gap:8px}
+    .order-edit-form input{min-width:0}
     .order-controls{display:grid;grid-template-columns:1fr auto;gap:8px;margin:12px 0}
     .order-controls input{min-width:0}
     @media(max-width:720px){.grid{grid-template-columns:1fr}.top{align-items:flex-start}.row{grid-template-columns:58px 1fr auto}}
@@ -116,6 +120,7 @@
       </div>
       <p class="status" id="ordersStatus" aria-live="polite"></p>
       <div class="order-list" id="orderList"></div>
+      <iframe id="orderUpdateFrame" name="orderUpdateFrame" title="Mise à jour de la commande" hidden></iframe>
     </section>
   </main>
 
@@ -241,6 +246,95 @@
           card.appendChild(title);card.appendChild(date);
           [["Nom",order.lastName],["Prénom",order.firstName],["Téléphone",order.phone],["Wilaya",order.wilaya],["Commune / baladiya",order.municipality]].forEach(function(pair){
             const line=document.createElement("p");line.textContent=pair[0]+": "+pair[1];card.appendChild(line)
+          });
+          const actions=document.createElement("div");
+          actions.className="order-actions";
+          const editButton=document.createElement("button");
+          editButton.type="button";
+          editButton.className="secondary";
+          editButton.textContent="Modifier";
+          actions.appendChild(editButton);
+          card.appendChild(actions);
+
+          editButton.addEventListener("click",function(){
+            if(card.querySelector(".order-edit-form"))return;
+            const editForm=document.createElement("form");
+            editForm.className="order-edit-form";
+            const fields=[
+              ["lastName","Nom",order.lastName],
+              ["firstName","Prénom",order.firstName],
+              ["phone","Téléphone",order.phone],
+              ["wilaya","Wilaya",order.wilaya],
+              ["municipality","Commune / baladiya",order.municipality],
+              ["product","Produit",order.product]
+            ];
+            const inputs={};
+            fields.forEach(function(field){
+              const label=document.createElement("label");
+              label.textContent=field[1];
+              const input=document.createElement("input");
+              input.required=true;
+              input.value=field[2]||"";
+              input.maxLength=field[0]==="product"?150:field[0]==="municipality"?80:field[0]==="phone"?30:60;
+              inputs[field[0]]=input;
+              label.appendChild(input);
+              editForm.appendChild(label);
+            });
+            const editActions=document.createElement("div");
+            editActions.className="order-edit-actions";
+            const saveButton=document.createElement("button");
+            saveButton.type="submit";
+            saveButton.textContent="Enregistrer";
+            const cancelButton=document.createElement("button");
+            cancelButton.type="button";
+            cancelButton.className="secondary";
+            cancelButton.textContent="Annuler";
+            editActions.appendChild(saveButton);
+            editActions.appendChild(cancelButton);
+            editForm.appendChild(editActions);
+            card.appendChild(editForm);
+            actions.hidden=true;
+            cancelButton.addEventListener("click",function(){
+              editForm.remove();
+              actions.hidden=false;
+            });
+            editForm.addEventListener("submit",function(event){
+              event.preventDefault();
+              if(!editForm.reportValidity())return;
+              const updatedOrder={
+                lastName:inputs.lastName.value.trim(),
+                firstName:inputs.firstName.value.trim(),
+                phone:inputs.phone.value.trim(),
+                wilaya:inputs.wilaya.value.trim(),
+                municipality:inputs.municipality.value.trim(),
+                product:inputs.product.value.trim()
+              };
+              const submitForm=document.createElement("form");
+              submitForm.method="POST";
+              submitForm.action=endpoint;
+              submitForm.target="orderUpdateFrame";
+              submitForm.style.display="none";
+              [
+                ["action","update"],
+                ["key",key],
+                ["rowIndex",String(order.rowIndex)],
+                ["order",JSON.stringify(updatedOrder)]
+              ].forEach(function(field){
+                const hidden=document.createElement("input");
+                hidden.name=field[0];
+                hidden.value=field[1];
+                submitForm.appendChild(hidden);
+              });
+              document.body.appendChild(submitForm);
+              const updateFrame=document.getElementById("orderUpdateFrame");
+              updateFrame.onload=function(){
+                updateFrame.onload=null;
+                submitForm.remove();
+                ordersStatus.textContent="Commande enregistrée.";
+                setTimeout(loadOrders,300);
+              };
+              submitForm.submit();
+            });
           });
           orderList.appendChild(card)
         })
