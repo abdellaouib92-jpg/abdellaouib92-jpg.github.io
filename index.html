@@ -76,6 +76,19 @@ footer a{color:var(--ink)}
 .in button{border:0;border-radius:999px;background:var(--ink);color:var(--bg);padding:0 16px;font:inherit;font-weight:600;cursor:pointer}
 .chat-fab:focus-visible,.chat button:focus-visible,.in input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .pic img{width:100%;height:100%;object-fit:cover}
+.order-modal{position:fixed;inset:0;z-index:40;display:none;place-items:center;padding:16px;background:rgba(2,4,12,.72);backdrop-filter:blur(6px)}
+.order-modal.open{display:grid}
+.order-modal-box{width:min(410px,100%);max-height:calc(100vh - 32px);overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:0 18px 54px rgba(0,0,0,.45)}
+.order-modal-h{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}
+.order-modal-h h2{font-size:1.25rem}
+.order-modal-close{border:0;background:none;color:var(--ink);font-size:1.5rem;cursor:pointer}
+.order-modal form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.order-modal label{display:grid;gap:4px;color:var(--mute);font-size:.82rem}
+.order-modal input{width:100%;border:1px solid var(--line);border-radius:8px;background:#080c1d;color:var(--ink);padding:8px 10px;font:inherit;font-size:16px}
+.order-modal .full{grid-column:1/-1}
+.order-modal-submit{border:0;border-radius:9px;background:var(--gold);color:#080b17;padding:10px;font:inherit;font-weight:700;cursor:pointer}
+.order-modal-status{min-height:20px;margin:8px 0 0;color:var(--mute);font-size:.88rem}
+@media(max-width:560px){.order-modal form{grid-template-columns:1fr}.order-modal .full{grid-column:auto}}
 @media (prefers-reduced-motion:no-preference){.hero h1{animation:rise .9s ease both}.starfield{animation:twinkle 7s ease-in-out infinite alternate}@keyframes rise{from{opacity:0;transform:translateY(14px)}}@keyframes twinkle{from{opacity:.38}to{opacity:.72}}}
 </style>
 </head>
@@ -113,6 +126,24 @@ footer a{color:var(--ink)}
 <footer>© Stellora. Commandez directement sur <a href="https://wa.me/213699098536" target="_blank" rel="noopener">WhatsApp</a>.</footer>
 <a class="wa-fab" href="https://wa.me/213699098536" target="_blank" rel="noopener">WhatsApp</a>
 <button class="chat-fab" id="fab" aria-expanded="false" aria-controls="chat">Une question ?</button>
+<div class="order-modal" id="orderModal" role="dialog" aria-modal="true" aria-labelledby="orderModalTitle">
+  <div class="order-modal-box">
+    <div class="order-modal-h">
+      <h2 id="orderModalTitle">Votre commande</h2>
+      <button class="order-modal-close" id="orderModalClose" type="button" aria-label="Fermer">×</button>
+    </div>
+    <form id="orderModalForm">
+      <label>Nom<input name="lastName" required maxlength="60" autocomplete="family-name"></label>
+      <label>Prénom<input name="firstName" required maxlength="60" autocomplete="given-name"></label>
+      <label>Numéro de téléphone<input name="phone" required maxlength="30" type="tel" autocomplete="tel"></label>
+      <label>Wilaya<input name="wilaya" required maxlength="60" autocomplete="address-level1"></label>
+      <label class="full">Commune / baladiya<input name="municipality" required maxlength="80" autocomplete="address-level2"></label>
+      <label class="full">Produit<input name="product" required readonly></label>
+      <button class="order-modal-submit full" type="submit">Envoyer la demande</button>
+    </form>
+    <p class="order-modal-status" id="orderModalStatus" aria-live="polite"></p>
+  </div>
+</div>
 <div class="chat" id="chat" role="dialog" aria-label="Aide Stellora">
 <div class="chat-h"><span>Stellora</span><button id="x" aria-label="Fermer">×</button></div>
 <div class="msgs" id="msgs" aria-live="polite"></div>
@@ -126,6 +157,24 @@ var WA="213699098536";
 var items=[];
 var cats=["Tout","Vêtements","Accessoires"],cur="Tout";
 var tabs=document.getElementById("tabs"),grid=document.getElementById("grid");
+var orderModal=document.getElementById("orderModal");
+var orderModalForm=document.getElementById("orderModalForm");
+var orderModalStatus=document.getElementById("orderModalStatus");
+function openOrderModal(productName){
+orderModalForm.elements.product.value=productName;
+orderModalStatus.textContent="";
+orderModal.classList.add("open");
+orderModalForm.elements.lastName.focus()
+}
+document.getElementById("orderModalClose").addEventListener("click",function(){
+orderModal.classList.remove("open")
+});
+orderModal.addEventListener("click",function(event){
+if(event.target===orderModal)orderModal.classList.remove("open")
+});
+document.addEventListener("keydown",function(event){
+if(event.key==="Escape")orderModal.classList.remove("open")
+});
 function fmt(n){return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g," ")+" DA"}
 function draw(){
 var productSelect=document.getElementById("requestProduct");
@@ -137,7 +186,6 @@ tabs.innerHTML="";
 cats.forEach(function(c){var b=document.createElement("button");b.className="tab";b.textContent=c;b.setAttribute("aria-pressed",c===cur);b.onclick=function(){cur=c;draw()};tabs.appendChild(b)});
 grid.innerHTML="";
 items.filter(function(i){return cur==="Tout"||i.c===cur}).forEach(function(i){
-var msg=encodeURIComponent("Bonjour Stellora, je veux commander : "+i.n+" ("+fmt(i.p)+")");
 var d=document.createElement("article");d.className="card";
 var pic=document.createElement("div");pic.className="pic";
 if(i.image){var image=document.createElement("img");image.src=i.image;image.alt=i.n;pic.appendChild(image)}
@@ -146,8 +194,9 @@ var info=document.createElement("div");info.className="info";
 var name=document.createElement("h3");name.textContent=i.n;
 var description=document.createElement("small");description.textContent=i.t;
 var price=document.createElement("span");price.className="price";price.textContent=fmt(i.p);
-var order=document.createElement("a");order.className="order";order.target="_blank";order.rel="noopener";
-order.href="https://wa.me/"+WA+"?text="+msg;order.textContent="Commander";
+var order=document.createElement("button");order.type="button";order.className="order";
+order.textContent="Commander";
+order.addEventListener("click",function(){openOrderModal(i.n+" ("+fmt(i.p)+")")});
 info.appendChild(name);info.appendChild(description);info.appendChild(price);info.appendChild(order);
 if(i.l){var pay=document.createElement("a");pay.className="order pay";pay.target="_blank";pay.rel="noopener";pay.href=i.l;pay.textContent="Payer par carte";info.appendChild(pay)}
 d.appendChild(pic);d.appendChild(info);
@@ -187,6 +236,17 @@ document.getElementById('x').onclick=function(){box.classList.remove('open');fab
 document.getElementById('go').onclick=function(){ask(inp.value);inp.value=''};
 inp.addEventListener('keydown',function(e){if(e.key==='Enter'){ask(inp.value);inp.value=''}});
 say('Salam ! Posez votre question ou choisissez un sujet ci-dessous.');
+orderModalForm.addEventListener("submit",function(event){
+event.preventDefault();
+if(!ORDER_API_URL){orderModalStatus.textContent="Le formulaire sera disponible dès que l’administration aura terminé sa configuration.";return}
+var button=orderModalForm.querySelector('button[type="submit"]');
+var payload={lastName:orderModalForm.elements.lastName.value.trim(),firstName:orderModalForm.elements.firstName.value.trim(),phone:orderModalForm.elements.phone.value.trim(),wilaya:orderModalForm.elements.wilaya.value.trim(),municipality:orderModalForm.elements.municipality.value.trim(),product:orderModalForm.elements.product.value};
+button.disabled=true;orderModalStatus.textContent="Envoi en cours…";
+fetch(ORDER_API_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"application/x-www-form-urlencoded;charset=UTF-8"},body:new URLSearchParams({action:"order",order:JSON.stringify(payload)})})
+.then(function(){orderModalForm.reset();orderModalStatus.textContent="Votre demande a été envoyée. Merci !";setTimeout(function(){orderModal.classList.remove("open")},900)})
+.catch(function(error){console.error("Impossible d’envoyer la demande.",error);orderModalStatus.textContent="Échec de l’envoi. Vérifiez votre connexion et réessayez."})
+.finally(function(){button.disabled=false})
+});
 document.getElementById("requestForm").addEventListener("submit",function(event){
 event.preventDefault();
 var status=document.getElementById("requestStatus");
