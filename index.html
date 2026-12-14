@@ -5,6 +5,8 @@
 <title>Stellora – Vêtements et accessoires</title>
 <meta name="claude:search" content="Boutique Stellora de vêtements et accessoires. Parcourez les produits et commandez directement par WhatsApp.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#050817;--ink:#F5F1EA;--mute:#A7AEC4;--card:rgba(13,18,40,.88);--line:rgba(180,195,255,.18);--gold:#E8C77A;--rose:#E8C77A;--hero:#070B1B;--hero-ink:#F5F1EA;color-scheme:dark;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -104,178 +106,6 @@ footer a{color:var(--ink)}
 @media(max-width:560px){.order-modal form{grid-template-columns:1fr}.order-modal .full{grid-column:auto}}
 @media (prefers-reduced-motion:no-preference){.hero h1{animation:rise .9s ease both}.starfield{animation:twinkle 7s ease-in-out infinite alternate}@keyframes rise{from{opacity:0;transform:translateY(14px)}}@keyframes twinkle{from{opacity:.38}to{opacity:.72}}}
 </style>
-<style>
-:root{
-  --bg:#f7f4f0;
-  --ink:#282321;
-  --mute:#766e69;
-  --card:#fffdfb;
-  --line:#e8dfd9;
-  --gold:#a65f68;
-  --rose:#75434b;
-  --hero:#f0e8e2;
-  --hero-ink:#282321;
-  color-scheme:light;
-}
-body{
-  background:
-    radial-gradient(ellipse at 86% 4%,rgba(166,95,104,.09),transparent 30rem),
-    var(--bg);
-  color:var(--ink);
-  font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
-}
-h1,h2,h3{font-family:Georgia,"Times New Roman",serif}
-.starfield{display:none}
-.hero{
-  min-height:440px;
-  display:grid;
-  align-items:center;
-  padding:76px 24px;
-  background:
-    radial-gradient(ellipse at 78% 30%,rgba(255,255,255,.82),transparent 38%),
-    linear-gradient(120deg,#f3eae4 0%,#f8f4ef 58%,#eee3de 100%);
-  border-bottom:1px solid var(--line);
-}
-.hero::before{
-  inset:auto -7rem -13rem auto;
-  width:34rem;
-  height:34rem;
-  border:1px solid rgba(166,95,104,.14);
-  border-radius:50%;
-  opacity:1;
-  background:radial-gradient(circle,rgba(166,95,104,.08),transparent 68%);
-}
-.hero>div{max-width:1080px;width:100%}
-.hero h1{
-  color:var(--ink);
-  font-size:clamp(4rem,12vw,7.2rem);
-  letter-spacing:-.065em;
-  text-shadow:none;
-}
-.hero h1 span{color:var(--gold)}
-.eyebrow{
-  color:var(--gold);
-  letter-spacing:.2em;
-}
-.hero p:not(.eyebrow){
-  max-width:42ch;
-  color:#655c57;
-  font-size:clamp(1.05rem,2vw,1.2rem);
-  line-height:1.75;
-}
-.btn{
-  border-width:1px;
-  border-radius:8px;
-  padding:13px 21px;
-}
-.btn:hover{box-shadow:0 8px 22px rgba(117,67,75,.14)}
-.btn.fill,.order,.request button,.order-modal-submit,.order-track button{
-  background:var(--gold);
-  color:#fff;
-}
-.btn.line{
-  color:var(--ink);
-  border-color:#cdbab2;
-}
-.btn:focus-visible,.tab:focus-visible{outline-color:var(--rose)}
-main{max-width:1120px;padding:52px 22px 72px}
-.section-kicker{color:var(--gold);letter-spacing:.13em}
-main h2{letter-spacing:-.025em}
-.tabs{gap:10px;margin:20px 0 28px}
-.tab{
-  border-color:var(--line);
-  background:var(--card);
-  color:var(--ink);
-  padding:9px 18px;
-}
-.tab[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
-.grid{grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:20px}
-.card{
-  background:var(--card);
-  border-color:var(--line);
-  border-radius:12px;
-  box-shadow:0 5px 20px rgba(59,42,35,.035);
-  backdrop-filter:none;
-}
-.card:hover{
-  border-color:#cda8a7;
-  box-shadow:0 16px 34px rgba(59,42,35,.09);
-}
-.pic{color:var(--gold);background:#eee5df}
-.pic img{display:block}
-.info{padding:18px}
-.info h3{font-size:1.15rem}
-.info small{color:var(--mute)}
-.price{color:var(--ink);font-size:1.05rem}
-.order{border-radius:8px}
-.order.pay{
-  color:var(--ink);
-  border-color:#d6c3bd;
-}
-.note,.request{
-  background:var(--card);
-  border-color:var(--line);
-  border-radius:12px;
-}
-.request{padding:28px}
-.request input,.request select,.request textarea,
-.order-modal input,.order-track input{
-  background:#fff;
-  color:var(--ink);
-  border-color:#dfd5cf;
-}
-.request input:focus,.request select:focus,.request textarea:focus,
-.order-modal input:focus,.order-track input:focus{
-  outline:3px solid rgba(166,95,104,.2);
-  border-color:var(--gold);
-}
-.request :focus-visible,.chat-fab:focus-visible,.chat button:focus-visible,
-.in input:focus-visible{outline-color:var(--gold)}
-.request-status,.order-modal-status,.order-track-status{color:var(--mute)}
-.order-modal{background:rgba(40,35,33,.52)}
-.order-modal-box,.chat{
-  background:var(--card);
-  color:var(--ink);
-  border-color:var(--line);
-  backdrop-filter:blur(12px);
-}
-.order-modal-close,.chat-h button{color:var(--ink)}
-.order-success{
-  background:#f7f0eb;
-  border-color:#e4c9c4;
-}
-.order-success h3{color:var(--gold)}
-.m.bot{background:#f0e9e4}
-.m.me{background:var(--gold);color:#fff}
-.chips button{
-  color:var(--ink);
-  border-color:var(--line);
-}
-.in{border-color:var(--line)}
-.in input{background:#fff;color:var(--ink);border-color:var(--line)}
-.in button{background:var(--ink);color:#fff}
-.chat-fab,.wa-fab{
-  box-shadow:0 5px 18px rgba(40,35,33,.16);
-}
-.chat-fab{background:var(--ink);color:#fff}
-footer{
-  background:#f0eae5;
-  border-color:var(--line);
-  color:var(--mute);
-}
-footer a{color:var(--gold)}
-@media(max-width:560px){
-  .hero{min-height:390px;padding:62px 22px}
-  .hero h1{font-size:clamp(3.8rem,18vw,5.5rem)}
-  .hero .btn{margin:0 0 10px}
-  .hero .btn.line{margin-left:0}
-  main{padding:40px 16px 56px}
-  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-  .info{padding:13px}
-  .request{padding:20px}
-}
-@media(max-width:360px){.grid{grid-template-columns:1fr}}
-</style>
 </head>
 <body>
 <div class="starfield" aria-hidden="true"></div>
@@ -285,7 +115,6 @@ footer a{color:var(--gold)}
 <p>Des vêtements et des accessoires qui brillent. Commandez directement sur WhatsApp.</p>
 <a class="btn fill" href="#catalogue">Voir les articles</a>
 <a class="btn line" href="https://wa.me/213699098536" target="_blank" rel="noopener">Nous contacter sur WhatsApp</a>
-<a class="btn line tiktok" href="https://www.tiktok.com/@stellora_shop" target="_blank" rel="noopener" aria-label="Découvrir Stellora sur TikTok">TikTok ↗</a>
 </div></header>
 <main id="catalogue">
 <span class="section-kicker">La sélection Stellora</span>
@@ -309,7 +138,7 @@ footer a{color:var(--gold)}
 <p class="request-status" id="requestStatus" aria-live="polite"></p>
 </section>
 </main>
-<footer>© Stellora. Commandez sur <a href="https://wa.me/213699098536" target="_blank" rel="noopener">WhatsApp</a> · Suivez-nous sur <a href="https://www.tiktok.com/@stellora_shop" target="_blank" rel="noopener">TikTok</a>.</footer>
+<footer>© Stellora. Commandez directement sur <a href="https://wa.me/213699098536" target="_blank" rel="noopener">WhatsApp</a>.</footer>
 <a class="wa-fab" href="https://wa.me/213699098536" target="_blank" rel="noopener">WhatsApp</a>
 <button class="chat-fab" id="fab" aria-expanded="false" aria-controls="chat">Une question ?</button>
 <div class="order-modal" id="orderModal" role="dialog" aria-modal="true" aria-labelledby="orderModalTitle">
@@ -391,7 +220,7 @@ items.filter(function(i){return cur==="Tout"||i.c===cur}).forEach(function(i){
 var d=document.createElement("article");d.className="card";
 var pic=document.createElement("div");pic.className="pic";
 if(i.image){var image=document.createElement("img");image.src=i.image;image.alt=i.n;pic.appendChild(image)}
-else{pic.style.background="linear-gradient(145deg,#f4e9e5,#e8d8d2)";pic.textContent="✦"}
+else{pic.style.background="linear-gradient(160deg,#1e1e1e,#080808)";pic.textContent="✦"}
 var info=document.createElement("div");info.className="info";
 var name=document.createElement("h3");name.textContent=i.n;
 var description=document.createElement("small");description.textContent=i.t;
