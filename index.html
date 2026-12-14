@@ -189,6 +189,21 @@ var orderModal=document.getElementById("orderModal");
 var orderModalForm=document.getElementById("orderModalForm");
 var orderModalStatus=document.getElementById("orderModalStatus");
 var orderSuccess=document.getElementById("orderSuccess");
+function sendOrderToWhatsApp(payload){
+var text=[
+"Nouvelle demande Stellora",
+"Référence : "+payload.reference,
+"Nom : "+payload.lastName,
+"Prénom : "+payload.firstName,
+"Téléphone : "+payload.phone,
+"Wilaya : "+payload.wilaya,
+"Commune / baladiya : "+payload.municipality,
+"Produit : "+payload.product
+].join("\n");
+var whatsappUrl="https://wa.me/"+WA+"?text="+encodeURIComponent(text);
+var opened=window.open(whatsappUrl,"_blank","noopener,noreferrer");
+if(!opened)window.location.href=whatsappUrl
+}
 function openOrderModal(productName){
 orderModalForm.elements.product.value=productName;
 orderModalForm.hidden=false;
@@ -275,7 +290,7 @@ var reference="STL-"+Array.from(crypto.getRandomValues(new Uint8Array(4)),functi
 var payload={lastName:orderModalForm.elements.lastName.value.trim(),firstName:orderModalForm.elements.firstName.value.trim(),phone:orderModalForm.elements.phone.value.trim(),wilaya:orderModalForm.elements.wilaya.value.trim(),municipality:orderModalForm.elements.municipality.value.trim(),product:orderModalForm.elements.product.value,reference:reference,status:"Envoyée"};
 button.disabled=true;orderModalStatus.textContent="Envoi en cours…";
 fetch(ORDER_API_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"application/x-www-form-urlencoded;charset=UTF-8"},body:new URLSearchParams({action:"order",order:JSON.stringify(payload)})})
-.then(function(){orderModalForm.reset();orderModalForm.hidden=true;orderModalStatus.textContent="";document.getElementById("orderReference").textContent="Votre référence : "+reference;document.getElementById("orderTrackPhone").value=payload.phone;orderSuccess.hidden=false})
+.then(function(){orderModalForm.reset();orderModalForm.hidden=true;orderModalStatus.textContent="";document.getElementById("orderReference").textContent="Votre référence : "+reference;document.getElementById("orderTrackPhone").value=payload.phone;orderSuccess.hidden=false;sendOrderToWhatsApp(payload)})
 .catch(function(error){console.error("Impossible d’envoyer la demande.",error);orderModalStatus.textContent="Échec de l’envoi. Vérifiez votre connexion et réessayez."})
 .finally(function(){button.disabled=false})
 });
@@ -308,7 +323,7 @@ var reference="STL-"+Array.from(crypto.getRandomValues(new Uint8Array(4)),functi
 var payload={lastName:form.elements.lastName.value.trim(),firstName:form.elements.firstName.value.trim(),phone:form.elements.phone.value.trim(),wilaya:form.elements.wilaya.value.trim(),municipality:form.elements.municipality.value.trim(),product:form.elements.product.value,reference:reference,status:"Envoyée"};
 button.disabled=true;status.textContent="Envoi en cours…";
 fetch(ORDER_API_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"application/x-www-form-urlencoded;charset=UTF-8"},body:new URLSearchParams({action:"order",order:JSON.stringify(payload)})})
-.then(function(){form.reset();status.textContent="✅ Votre demande a été envoyée. Référence : "+reference})
+.then(function(){form.reset();status.textContent="✅ Votre demande a été envoyée. Référence : "+reference;sendOrderToWhatsApp(payload)})
 .catch(function(error){console.error("Impossible d’envoyer la demande.",error);status.textContent="Échec de l’envoi. Vérifiez votre connexion et réessayez."})
 .finally(function(){button.disabled=false})
 });
