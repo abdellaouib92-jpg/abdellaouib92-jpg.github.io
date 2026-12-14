@@ -5,14 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="robots" content="noindex,nofollow">
   <title>Stellora - Administration</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Serif+Display&display=swap" rel="stylesheet">
   <style>
-    :root{--bg:#050817;--card:#0d1228;--line:rgba(180,195,255,.18);--ink:#f5f1ea;--mute:#a7aec4;--gold:#e8c77a}
+    :root{--bg:#FAF8F3;--card:#FFFFFF;--line:rgba(38,53,46,.14);--ink:#26352E;--mute:#59675F;--gold:#53685A}
     *{box-sizing:border-box}
-    body{margin:0;background:radial-gradient(ellipse at 50% -20%,#17254b,transparent 58%),var(--bg);color:var(--ink);font-family:system-ui,sans-serif;min-height:100vh}
+    body{margin:0;background:linear-gradient(135deg,#FFFFFF 0%,var(--bg) 58%,#F3F0E8 100%);color:var(--ink);font-family:'DM Sans',system-ui,sans-serif;min-height:100vh}
     button,input,select,textarea{font:inherit}
     .login,.app{width:min(860px,calc(100% - 32px));margin:32px auto}
     .login{max-width:420px;margin-top:18vh}
-    .box,.panel{background:rgba(13,18,40,.94);border:1px solid var(--line);border-radius:16px;padding:20px}
+    .box,.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 10px 30px rgba(38,53,46,.07)}
     h1,h2{margin-top:0}
     .login h1{font-size:1.6rem}
     .muted{color:var(--mute)}
@@ -29,14 +31,14 @@
     .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,.7fr);gap:16px}
     form{display:grid;gap:10px}
     label{display:grid;gap:6px;font-size:.9rem}
-    input,select,textarea{width:100%;border:1px solid var(--line);border-radius:10px;background:#080c1d;color:var(--ink);padding:11px 12px}
+    input,select,textarea{width:100%;border:1px solid var(--line);border-radius:10px;background:#FFFFFF;color:var(--ink);padding:11px 12px}
     textarea{resize:vertical;min-height:82px}
-    button{border:1px solid var(--gold);border-radius:10px;background:var(--gold);color:#080b17;padding:11px 14px;font-weight:700;cursor:pointer}
+    button{border:1px solid var(--gold);border-radius:10px;background:var(--gold);color:#FFFFFF;padding:11px 14px;font-weight:700;cursor:pointer}
     button.secondary{background:transparent;color:var(--ink)}
     button.danger{border-color:#b84b5b;background:transparent;color:#ff9b9b}
     .list{display:grid;gap:8px}
     .row{display:grid;grid-template-columns:64px 1fr auto;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:8px}
-    .thumb{width:64px;height:64px;object-fit:cover;border-radius:8px;background:#080c1d}
+    .thumb{width:64px;height:64px;object-fit:cover;border-radius:8px;background:#EFEEE8}
     .row strong,.row small{display:block}
     .orders{margin-top:16px}
     .order-list{display:grid;gap:10px}
