@@ -1,13 +1,16 @@
 const SHEET_NAME = "Demandes";
-const HEADERS = ["Date", "Nom", "Prénom", "Téléphone", "Wilaya", "Commune / baladiya", "Produit"];
+const HEADERS = ["Date", "Nom", "Prénom", "Téléphone", "Wilaya", "Commune / baladiya", "Produit", "Statut", "Référence"];
 
 function doPost(e) {
   try {
     const action = e.parameter.action;
     if (action === "order") {
       const sheet = getSheet_();
-      const values = getOrderValues_(JSON.parse(e.parameter.order || "{}"));
-      sheet.appendRow([new Date(), ...values]);
+      const order = JSON.parse(e.parameter.order || "{}");
+      const values = getOrderValues_(order);
+      const status = "Envoyée";
+      const reference = getOrderReference_(order);
+      sheet.appendRow([new Date(), ...values, status, reference]);
       return jsonResponse_({success: true});
     }
 
@@ -18,8 +21,11 @@ function doPost(e) {
       if (!Number.isInteger(rowIndex) || rowIndex < 1 || rowIndex + 1 > sheet.getLastRow()) {
         throw new Error("Commande introuvable.");
       }
-      const values = getOrderValues_(JSON.parse(e.parameter.order || "{}"));
-      sheet.getRange(rowIndex + 1, 2, 1, values.length).setValues([values]);
+      const order = JSON.parse(e.parameter.order || "{}");
+      const values = getOrderValues_(order);
+      const status = clean_(order.status || "Envoyée", 30);
+      const reference = clean_(order.reference || "", 30);
+      sheet.getRange(rowIndex + 1, 2, 1, values.length + 2).setValues([[...values, status, reference]]);
       return jsonResponse_({success: true});
     }
 
@@ -32,6 +38,27 @@ function doPost(e) {
 
 function doGet(e) {
   const callback = e.parameter.callback || "";
+  if (callback === "stelloraOrderStatusCallback") {
+    const reference = clean_(e.parameter.reference, 30).toUpperCase();
+    const phone = clean_(e.parameter.phone, 30);
+    let result = {success: false, status: "", reference: reference};
+    if (reference && phone) {
+      const sheet = getSheet_();
+      const row = sheet.getDataRange().getValues().slice(1).find(function(item) {
+        return String(item[8] || "").trim().toUpperCase() === reference &&
+          String(item[3] || "").replace(/\s/g, "") === phone.replace(/\s/g, "");
+      });
+      if (row) {
+        result = {
+          success: true,
+          status: String(row[7] || "Envoyée"),
+          reference: reference
+        };
+      }
+    }
+    return ContentService.createTextOutput(callback + "(" + JSON.stringify(result) + ");")
+      .setMimeType(ContentService.MimeType.JAVASCRIPT);
+  }
   if (callback !== "stelloraOrdersCallback") {
     return ContentService.createTextOutput("Invalid callback.");
   }
@@ -51,7 +78,9 @@ function doGet(e) {
         phone: String(item.row[3]),
         wilaya: String(item.row[4]),
         municipality: String(item.row[5]),
-        product: String(item.row[6])
+        product: String(item.row[6]),
+        status: String(item.row[7] || "Envoyée"),
+        reference: String(item.row[8] || "")
       }))
     };
   }
@@ -66,6 +95,15 @@ function getSheet_() {
     sheet = spreadsheet.insertSheet(SHEET_NAME);
     sheet.appendRow(HEADERS);
     sheet.setFrozenRows(1);
+  } else if (sheet.getLastRow() === 0) {
+    sheet.appendRow(HEADERS);
+  } else {
+    const headers = sheet.getRange(1, 1, 1, HEADERS.length).getValues()[0];
+    HEADERS.forEach(function(header, index) {
+      if (!String(headers[index] || "").trim()) {
+        sheet.getRange(1, index + 1).setValue(header);
+      }
+    });
   }
   return sheet;
 }
@@ -88,6 +126,14 @@ function getOrderValues_(order) {
     throw new Error("Les informations de commande sont invalides.");
   }
   return values;
+}
+
+function getOrderReference_(order) {
+  const reference = clean_(order.reference, 30).toUpperCase();
+  if (!/^STL-[A-Z0-9]{6,12}$/.test(reference)) {
+    throw new Error("Référence de commande invalide.");
+  }
+  return reference;
 }
 
 function isAdmin_(key) {

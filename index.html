@@ -92,6 +92,11 @@ footer a{color:var(--ink)}
 .order-success[hidden]{display:none}
 .order-success h3{margin:0 0 8px;color:var(--gold);font-size:1.35rem}
 .order-success p{margin:0;color:var(--ink)}
+.order-track{display:grid;gap:8px;margin-top:14px}
+.order-track-fields{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.order-track input{width:100%;border:1px solid var(--line);border-radius:8px;background:#080c1d;color:var(--ink);padding:8px 10px;font:inherit;font-size:16px}
+.order-track button{border:0;border-radius:8px;background:var(--gold);color:#080b17;padding:8px 10px;font:inherit;font-weight:700;cursor:pointer}
+.order-track-status{min-height:20px;color:var(--mute);font-size:.88rem}
 .success-fireworks{display:flex;justify-content:center;gap:14px;margin-bottom:12px;font-size:1.8rem}
 .success-fireworks span{display:inline-block;animation:firework-pop 1s ease-in-out infinite alternate}
 .success-fireworks span:nth-child(2){animation-delay:.25s}
@@ -156,6 +161,14 @@ footer a{color:var(--ink)}
       <div class="success-fireworks" aria-hidden="true"><span>🎆</span><span>✨</span><span>⭐</span></div>
       <h3>Commande envoyée !</h3>
       <p>Merci pour votre confiance.</p>
+      <p id="orderReference"></p>
+      <div class="order-track">
+        <div class="order-track-fields">
+          <input id="orderTrackPhone" type="tel" maxlength="30" placeholder="Votre numéro de téléphone" autocomplete="tel" aria-label="Votre numéro de téléphone">
+          <button id="orderTrackButton" type="button">Suivre</button>
+        </div>
+        <p class="order-track-status" id="orderTrackStatus" aria-live="polite"></p>
+      </div>
     </div>
   </div>
 </div>
@@ -258,22 +271,44 @@ orderModalForm.addEventListener("submit",function(event){
 event.preventDefault();
 if(!ORDER_API_URL){orderModalStatus.textContent="Le formulaire sera disponible dès que l’administration aura terminé sa configuration.";return}
 var button=orderModalForm.querySelector('button[type="submit"]');
-var payload={lastName:orderModalForm.elements.lastName.value.trim(),firstName:orderModalForm.elements.firstName.value.trim(),phone:orderModalForm.elements.phone.value.trim(),wilaya:orderModalForm.elements.wilaya.value.trim(),municipality:orderModalForm.elements.municipality.value.trim(),product:orderModalForm.elements.product.value};
+var reference="STL-"+Array.from(crypto.getRandomValues(new Uint8Array(4)),function(byte){return byte.toString(16).padStart(2,"0")}).join("").toUpperCase();
+var payload={lastName:orderModalForm.elements.lastName.value.trim(),firstName:orderModalForm.elements.firstName.value.trim(),phone:orderModalForm.elements.phone.value.trim(),wilaya:orderModalForm.elements.wilaya.value.trim(),municipality:orderModalForm.elements.municipality.value.trim(),product:orderModalForm.elements.product.value,reference:reference,status:"Envoyée"};
 button.disabled=true;orderModalStatus.textContent="Envoi en cours…";
 fetch(ORDER_API_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"application/x-www-form-urlencoded;charset=UTF-8"},body:new URLSearchParams({action:"order",order:JSON.stringify(payload)})})
-.then(function(){orderModalForm.reset();orderModalForm.hidden=true;orderModalStatus.textContent="";orderSuccess.hidden=false})
+.then(function(){orderModalForm.reset();orderModalForm.hidden=true;orderModalStatus.textContent="";document.getElementById("orderReference").textContent="Votre référence : "+reference;document.getElementById("orderTrackPhone").value=payload.phone;orderSuccess.hidden=false})
 .catch(function(error){console.error("Impossible d’envoyer la demande.",error);orderModalStatus.textContent="Échec de l’envoi. Vérifiez votre connexion et réessayez."})
 .finally(function(){button.disabled=false})
+});
+document.getElementById("orderTrackButton").addEventListener("click",function(){
+var referenceText=document.getElementById("orderReference").textContent.replace("Votre référence : ","").trim();
+var phone=document.getElementById("orderTrackPhone").value.trim();
+var status=document.getElementById("orderTrackStatus");
+if(!referenceText||!phone){status.textContent="Entrez votre numéro de téléphone.";return}
+var callbackName="stelloraOrderStatusCallback";
+var url=new URL(ORDER_API_URL);
+url.searchParams.set("callback",callbackName);
+url.searchParams.set("reference",referenceText);
+url.searchParams.set("phone",phone);
+var script=document.createElement("script");
+status.textContent="Recherche en cours…";
+window[callbackName]=function(result){
+script.remove();delete window[callbackName];
+status.textContent=result&&result.success?("Statut de la commande : "+result.status):"Commande introuvable avec ce numéro.";
+};
+script.onerror=function(){script.remove();delete window[callbackName];status.textContent="Impossible de vérifier maintenant."};
+script.src=url.toString();
+document.head.appendChild(script);
 });
 document.getElementById("requestForm").addEventListener("submit",function(event){
 event.preventDefault();
 var status=document.getElementById("requestStatus");
 if(!ORDER_API_URL){status.textContent="Le formulaire sera disponible dès que l’administration aura terminé sa configuration.";return}
 var form=event.currentTarget,button=form.querySelector('button[type="submit"]');
-var payload={lastName:form.elements.lastName.value.trim(),firstName:form.elements.firstName.value.trim(),phone:form.elements.phone.value.trim(),wilaya:form.elements.wilaya.value.trim(),municipality:form.elements.municipality.value.trim(),product:form.elements.product.value};
+var reference="STL-"+Array.from(crypto.getRandomValues(new Uint8Array(4)),function(byte){return byte.toString(16).padStart(2,"0")}).join("").toUpperCase();
+var payload={lastName:form.elements.lastName.value.trim(),firstName:form.elements.firstName.value.trim(),phone:form.elements.phone.value.trim(),wilaya:form.elements.wilaya.value.trim(),municipality:form.elements.municipality.value.trim(),product:form.elements.product.value,reference:reference,status:"Envoyée"};
 button.disabled=true;status.textContent="Envoi en cours…";
 fetch(ORDER_API_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"application/x-www-form-urlencoded;charset=UTF-8"},body:new URLSearchParams({action:"order",order:JSON.stringify(payload)})})
-.then(function(){form.reset();status.textContent="✅ Votre demande a été envoyée. Merci !"})
+.then(function(){form.reset();status.textContent="✅ Votre demande a été envoyée. Référence : "+reference})
 .catch(function(error){console.error("Impossible d’envoyer la demande.",error);status.textContent="Échec de l’envoi. Vérifiez votre connexion et réessayez."})
 .finally(function(){button.disabled=false})
 });

@@ -218,6 +218,47 @@
     const orderList=document.getElementById("orderList");
     ordersInput.value=sessionStorage.getItem(ORDERS_KEY)||"";
 
+    function updateOrderStatus(order,status){
+      const endpoint=window.STELLORA_ORDER_API_URL||"";
+      const key=ordersInput.value.trim();
+      if(!endpoint||!key)return;
+      const updatedOrder={
+        lastName:order.lastName,
+        firstName:order.firstName,
+        phone:order.phone,
+        wilaya:order.wilaya,
+        municipality:order.municipality,
+        product:order.product,
+        status:status,
+        reference:order.reference||""
+      };
+      const submitForm=document.createElement("form");
+      submitForm.method="POST";
+      submitForm.action=endpoint;
+      submitForm.target="orderUpdateFrame";
+      submitForm.style.display="none";
+      [
+        ["action","update"],
+        ["key",key],
+        ["rowIndex",String(order.rowIndex)],
+        ["order",JSON.stringify(updatedOrder)]
+      ].forEach(function(field){
+        const hidden=document.createElement("input");
+        hidden.name=field[0];
+        hidden.value=field[1];
+        submitForm.appendChild(hidden);
+      });
+      document.body.appendChild(submitForm);
+      const updateFrame=document.getElementById("orderUpdateFrame");
+      updateFrame.onload=function(){
+        updateFrame.onload=null;
+        submitForm.remove();
+        ordersStatus.textContent="Commande confirmée.";
+        setTimeout(loadOrders,300);
+      };
+      submitForm.submit();
+    }
+
     function loadOrders(){
       const endpoint=window.STELLORA_ORDER_API_URL||"";
       const key=ordersInput.value.trim();
@@ -256,8 +297,17 @@
           [["Nom",order.lastName],["Prénom",order.firstName],["Téléphone",order.phone],["Wilaya",order.wilaya],["Commune / baladiya",order.municipality]].forEach(function(pair){
             const line=document.createElement("p");line.textContent=pair[0]+": "+pair[1];card.appendChild(line)
           });
+          const referenceLine=document.createElement("p");referenceLine.textContent="Référence: "+(order.reference||"");card.appendChild(referenceLine);
+          const statusLine=document.createElement("p");statusLine.textContent="Statut: "+(order.status||"Envoyée");card.appendChild(statusLine);
           const actions=document.createElement("div");
           actions.className="order-actions";
+          const confirmButton=document.createElement("button");
+          confirmButton.type="button";
+          confirmButton.textContent="Confirmer la commande";
+          confirmButton.addEventListener("click",function(){
+            updateOrderStatus(order,"Confirmée");
+          });
+          actions.appendChild(confirmButton);
           const editButton=document.createElement("button");
           editButton.type="button";
           editButton.className="secondary";
@@ -289,6 +339,18 @@
               label.appendChild(input);
               editForm.appendChild(label);
             });
+            const statusLabel=document.createElement("label");
+            statusLabel.textContent="Statut";
+            const statusSelect=document.createElement("select");
+            ["Envoyée","Confirmée","En préparation","Livrée","Annulée"].forEach(function(value){
+              const option=document.createElement("option");
+              option.value=value;
+              option.textContent=value;
+              statusSelect.appendChild(option);
+            });
+            statusSelect.value=order.status||"Envoyée";
+            statusLabel.appendChild(statusSelect);
+            editForm.appendChild(statusLabel);
             const editActions=document.createElement("div");
             editActions.className="order-edit-actions";
             const saveButton=document.createElement("button");
@@ -316,7 +378,9 @@
                 phone:inputs.phone.value.trim(),
                 wilaya:inputs.wilaya.value.trim(),
                 municipality:inputs.municipality.value.trim(),
-                product:inputs.product.value.trim()
+                product:inputs.product.value.trim(),
+                status:statusSelect.value,
+                reference:order.reference||""
               };
               const submitForm=document.createElement("form");
               submitForm.method="POST";
